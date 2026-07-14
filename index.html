@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Zero Portfolio — Chloe Robinson</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;500&family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  /* ── ZERO Design System — self-hosted fonts ── */
+  @font-face { font-family:'STK Bureau Serif'; src:url('./fonts/STKBureau-SerifBook.otf') format('opentype'); font-weight:400; font-style:normal; font-display:swap; }
+  @font-face { font-family:'STK Bureau Serif'; src:url('./fonts/STKBureau-SerifMedium.otf') format('opentype'); font-weight:500; font-style:normal; font-display:swap; }
+  @font-face { font-family:'STK Bureau Serif'; src:url('./fonts/STKBureau-SerifBold.otf') format('opentype'); font-weight:700; font-style:normal; font-display:swap; }
+  @font-face { font-family:'Google Sans Flex'; src:url('./fonts/GoogleSansFlex-VariableFont_GRAD_ROND_opsz_slnt_wdth_wght.ttf') format('truetype-variations'); font-weight:100 1000; font-style:normal; font-display:swap; }
+  @font-face { font-family:'Supply Mono'; src:url('./fonts/PPSupplyMono-Regular.otf') format('opentype'); font-weight:400; font-style:normal; font-display:swap; }
+  :root{
+    /* ── ZERO tokens ── */
+    --paper:rgb(255,255,255); --canvas:rgb(246,245,243); --cream:rgb(242,240,237);
+    --bg:rgb(255,255,255); --sunken:rgba(31,29,30,0.03); --pressed:rgba(31,29,30,0.08);
+    --line:rgba(31,29,30,0.12); --line-soft:rgba(31,29,30,0.06);
+    --ink:rgb(31,29,30); --ink-2:rgba(31,29,30,0.70); --ink-3:rgba(31,29,30,0.45);
+    --ink-4:rgba(31,29,30,0.30);
+    /* brand forest + green */
+    --forest:rgb(24,67,47); --green:rgb(20,135,74); --green-grad-a:#5FD079; --green-grad-b:#49BA61; --green-grad-c:#2E9A48;
+    --signal:rgb(20,135,74); --signal-ink:rgb(15,70,40); --signal-soft:rgb(211,238,221);
+    --mid:rgb(176,124,32); --ghost:rgba(31,29,30,0.32);
+    --sh-card:none;
+    --sh-hover:none;
+    --sh-modal:none;
+    --f-head:'STK Bureau Serif','Newsreader',ui-serif,Georgia,serif;
+    --f-body:'Google Sans Flex','Inter Tight',ui-sans-serif,-apple-system,system-ui,sans-serif;
+    --f-mono:'Supply Mono',ui-monospace,Menlo,monospace;
+    --r:24px; --r-lg:32px; --content-w:1320px;
+    --ease-out:cubic-bezier(.22,1,.36,1); --ease-spring:cubic-bezier(.34,1.56,.64,1);
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--canvas); font-family:var(--f-body); color:var(--ink); letter-spacing:-0.02em; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+  ::-webkit-scrollbar{ width:8px; height:8px; }
+  ::-webkit-scrollbar-thumb{ background:rgba(0,0,0,.14); border-radius:999px; }
+  ::-webkit-scrollbar-track{ background:transparent; }
+  .noscroll::-webkit-scrollbar{ display:none; }
+  ::selection{ background:rgba(21,122,78,.12); }
+  .tnum{ font-variant-numeric:tabular-nums; }
+  .head{ font-family:var(--f-head); font-weight:500; letter-spacing:-0.02em; }
+  @keyframes riseUp{ from{transform:translateY(8px);} to{transform:translateY(0);} }
+  @keyframes heartPop{ 0%{transform:scale(1);} 25%{transform:scale(1.42);} 55%{transform:scale(.85);} 100%{transform:scale(1);} }
+  @keyframes ringBurst{ 0%{transform:translate(-50%,-50%) scale(.4);opacity:.5;} 100%{transform:translate(-50%,-50%) scale(2.6);opacity:0;} }
+  @keyframes tipIn{ from{opacity:0;transform:translateY(-4px);} to{opacity:1;transform:translateY(0);} }
+  .rise{ animation:riseUp .4s ease-out both; }
+  .lift{ transition:transform .16s ease-out, box-shadow .16s ease-out, border-color .16s ease-out, background .16s ease-out; }
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; } }
+</style>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script>window.DATA = {"candidate": {"name": "Chloe Robinson", "location": "Toronto, Canada", "photo": null, "level": 4, "track": "Business Analyst", "tagline": "Completed 7 scenarios on the Zero Business Analyst track."}, "zerosAssessment": {"sectionLabel": "Zero's Assessment", "assessedFor": {"company": "Ramp", "companyLogo": "https://www.google.com/s2/favicons?sz=64&domain=ramp.com", "role": "Business Analyst · Strategy & Operations"}, "matchAnalysis": {"verdict": {"demonstrated": 6, "total": 9, "atHighPerformer": 2, "atThreshold": 4, "notYet": 3}, "jdRequirements": [{"id": "quantify-problem", "label": "Quantify a business problem in dollars or a target metric before proposing a solution", "status": "high-performer", "evidence": "Sized the opportunity before recommending in 6 of 7 projects, with the assumption stated each time.", "sources": [{"scenarioId": 4, "label": "Netflix", "logo": "https://www.google.com/s2/favicons?sz=64&domain=netflix.com"}, {"scenarioId": 2, "label": "Spotify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=spotify.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}, {"id": "root-cause", "label": "Diagnose root cause from segmented data, not the surface reason", "status": "high-performer", "evidence": "Isolated one named driver backed by segmentation in 6 of 7 diagnoses: playlist adoption at Spotify, the quality-check step at Amazon, calendar-sync conflicts at Airbnb.", "sources": [{"scenarioId": 2, "label": "Spotify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=spotify.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}, {"scenarioId": 6, "label": "Airbnb", "logo": "https://www.google.com/s2/favicons?sz=64&domain=airbnb.com"}]}, {"id": "build-model", "label": "Build and defend a quantitative model (cohort, decomposition, cost, sensitivity)", "status": "threshold", "evidence": "Built cohort, decomposition, and cost models with assumptions stated. A multi-point sensitivity range appeared only on the Amazon model.", "sources": [{"scenarioId": 2, "label": "Spotify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=spotify.com"}, {"scenarioId": 4, "label": "Netflix", "logo": "https://www.google.com/s2/favicons?sz=64&domain=netflix.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}, {"id": "recommendation-impact", "label": "Translate analysis into a recommendation tied to expected KPI impact", "status": "threshold", "evidence": "Each project closed with one recommendation and a target metric. Several recommendations were less specific or lower-yield than the diagnosis behind them.", "sources": [{"scenarioId": 4, "label": "Netflix", "logo": "https://www.google.com/s2/favicons?sz=64&domain=netflix.com"}, {"scenarioId": 3, "label": "Shopify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=shopify.com"}, {"scenarioId": 6, "label": "Airbnb", "logo": "https://www.google.com/s2/favicons?sz=64&domain=airbnb.com"}]}, {"id": "stakeholder-writing", "label": "Communicate to senior stakeholders in writing", "status": "threshold", "evidence": "Wrote proposals and a decision memo to the single named decision-maker in each brief, opening with the recommendation in 6 of 7.", "sources": [{"scenarioId": 2, "label": "Spotify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=spotify.com"}, {"scenarioId": 4, "label": "Netflix", "logo": "https://www.google.com/s2/favicons?sz=64&domain=netflix.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}, {"id": "experiment-decision", "label": "Interpret an experiment and decide under uncertainty", "status": "threshold", "evidence": "On the Slack test she confirmed the primary lift was significant, segmented it, and treated a non-significant underpowered guardrail as unresolved rather than clear.", "sources": [{"scenarioId": 5, "label": "Slack", "logo": "https://www.google.com/s2/favicons?sz=64&domain=slack.com"}]}, {"id": "measurement-design", "label": "Design a measurement system or KPI architecture", "status": "not-yet", "evidence": "Not observed. The first measurement-design scenario unlocks at project 8; she has reached project 7.", "sources": []}, {"id": "open-ended-strategy", "label": "Structure open-ended strategy without a supplied dataset or framing", "status": "not-yet", "evidence": "Not observed. Her structure was strongest when the brief named the metric and supplied the data. Defining the question cold is untested.", "sources": []}, {"id": "ai-enablement", "label": "Build or evaluate an AI-enabled workflow", "status": "not-yet", "evidence": "Not observed as a deliverable. She used an AI assistant for hypotheses and drafting throughout but built no AI workflow; those scenarios begin at project 12.", "sources": []}], "behavioralSignals": [{"label": "Sizes the problem before proposing a fix", "evidence": "Quantified the opportunity in dollars or the target metric before recommending in 6 of 7 projects. On Notion she sized it in signups, not revenue.", "sources": [{"scenarioId": 2, "label": "Spotify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=spotify.com"}, {"scenarioId": 4, "label": "Netflix", "logo": "https://www.google.com/s2/favicons?sz=64&domain=netflix.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}, {"label": "Commits to one driver with segmented evidence", "evidence": "Named a single driver in 6 of 7 diagnoses rather than a general conclusion. On Amazon she ruled out the dispatch-staging change before settling on the quality-check step.", "sources": [{"scenarioId": 2, "label": "Spotify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=spotify.com"}, {"scenarioId": 6, "label": "Airbnb", "logo": "https://www.google.com/s2/favicons?sz=64&domain=airbnb.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}, {"label": "States assumptions, and adds sensitivity on the larger models", "evidence": "6 of 7 models stated assumptions inline. The Amazon dispatch model carried three rate scenarios. No model was submitted with an unstated key assumption.", "sources": [{"scenarioId": 4, "label": "Netflix", "logo": "https://www.google.com/s2/favicons?sz=64&domain=netflix.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}, {"label": "Checks the data against qualitative evidence before committing", "evidence": "In 3 of 7 projects she confirmed the quantitative finding against unstructured text, including the Amazon floor notes and 1,100 Spotify exit surveys.", "sources": [{"scenarioId": 2, "label": "Spotify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=spotify.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}], "probes": [{"label": "Give her a one-line problem with no dataset attached and watch whether she scopes it before asking for data.", "pattern": "Her structured work appeared on briefs that already named the metric and supplied the data. On the two looser briefs the structure was thinner and the recommendation stayed general.", "whyItMatters": "A Strategy and Operations analyst, and any analyst at a small company, usually gets an ambiguous ask and no clean dataset. The track has not tested her defining the question cold.", "sources": [{"scenarioId": 1, "label": "Notion", "logo": "https://www.google.com/s2/favicons?sz=64&domain=notion.so"}, {"scenarioId": 3, "label": "Shopify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=shopify.com"}]}, {"label": "Press her on the second-order cost of a recommendation.", "pattern": "She named the right fix on Shopify and Amazon but did not price its downside: merchant adoption on one, defect risk from sampling on the other.", "whyItMatters": "Her recommendations will meet an operator who asks what the fix costs, not just what it saves. That defense is untested.", "sources": [{"scenarioId": 3, "label": "Shopify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=shopify.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}, {"label": "Ask her to define a metric for something not yet measured.", "pattern": "Every scenario handed her a target metric to move. Choosing what to measure when nothing is defined has not come up.", "whyItMatters": "Standing up measurement for a new initiative is core to the role and is the part of the track she has not reached.", "sources": []}]}}, "whyGoodFit": {"title": "Why Chloe is a good fit for Ramp", "cards": [{"id": 1, "icon": "branch", "label": "Quantifies before recommending", "body": "On the Netflix slowdown she split year-over-year growth from 14% to 6% into a subscriber component and an ARPU component, attributed most of it to slowing regional subscriber adds, and sized the recovery path before naming a fix.", "tag": "Structured thinking"}, {"id": 2, "icon": "pushback", "label": "Goes past the surface reason", "body": "On Airbnb she cut from raw reason codes to calendar-sync conflicts among multi-listing hosts. On Spotify she isolated low early playlist adoption rather than price, with cohort and exit-survey evidence.", "tag": "Root-cause analysis"}, {"id": 3, "icon": "layers", "label": "Leaves a number a reviewer can check", "body": "Her models state assumptions inline and carry a sensitivity range on the larger ones. On Amazon she reconciled cycle-time data against floor notes before naming the bottleneck.", "tag": "Defensible modeling"}]}, "howTheyWork": {"intro": "Chloe works most effectively on a framed problem with data in hand. She builds the model, isolates one driver, sizes the opportunity, and opens the write-up with the recommendation. On a loose brief her structure tends to follow a manager scoping the question rather than precede it.", "signals": ["Opens written work with the recommendation and the number.", "States model assumptions inline.", "Confirms a driver against qualitative evidence before committing to it.", "Stronger on a framed brief than on an open one."], "wouldRehire": [{"persona": "Rachel Nguyen", "company": "Amazon, Fulfillment Operations", "verdict": true, "reason": "For defined diagnostic and process work with a reviewer on the final call. The fulfillment analysis was complete and cross-checked. The sampling recommendation needed review before it reached ops leadership."}, {"persona": "Marcus Tan", "company": "Netflix, Business Strategy", "verdict": false, "reason": "Not yet for an unsupervised strategic mandate. The quantitative work held up, but the recovery call optimized the lower-yield lever, which is the judgment that kind of role turns on. Would consider her for an analyst seat under a senior strategist."}]}, "scenarios": [{"id": 1, "order": 1, "title": "Diagnosed Notion's signup funnel and sized the recoverable conversion", "company": "Notion", "companyColor": "#000000", "companyLogo": "https://www.google.com/s2/favicons?sz=64&domain=notion.so", "thumbnail": null, "videoUrl": null, "brief": "Broke Notion's 5.9% visitor-to-account funnel into steps, isolated signup-start at 26% as the constraint against a ~40% benchmark, and sized the recovery at roughly 33K added accounts a month.", "whatUnlocked": "Funnel and conversion analysis, opportunity sizing.", "score": null, "tags": ["Growth & Revenue"], "deliverables": [{"title": "Visitor-to-Signup Funnel Model", "file": null}, {"title": "Conversion Recovery Recommendation", "file": null}], "behavioralSignals": ["Broke the path into steps before drawing a conclusion", "Sized the recovery off the step rates", "Left the recommendation at the category level"], "feedbackQuote": "Funnel diagnosis was sound. Recovery sized only as a ceiling, recommendation left general.", "performanceReview": {"overallPerformance": "Meets expectations", "summary": "Broke the funnel into steps, identified signup-start at 26% as the constraining step against a roughly 40% benchmark, and ruled out the adjacent steps. Sized the recovery from lifting that step halfway to benchmark and labeled it a ceiling. The recommendation named a direction, simplify the signup step, without a specific change to test.", "whatLanded": [{"point": "Worked the funnel step by step and located the constraint at signup-start rather than reporting the 5.9% headline. The steps around it were ruled out by their conversion rates.", "source": "Hana Brandt, Growth Analytics Lead"}, {"point": "Sized the recovery from the step rates, lifting the 26% step halfway to the 40% benchmark, which nets to roughly 33K added accounts a month at the ceiling.", "source": "Hana Brandt, Growth Analytics Lead"}], "whatMissed": [{"point": "The recommendation stayed at the category level, reduce signup friction, with no specific field, step, or change named to test first.", "source": "Hana Brandt, Growth Analytics Lead"}, {"point": "The 33K figure was presented as the only case. It assumes the users nudged into starting signup finish at today's 67% rate, which marginal users often do not, and no likely case was shown beside it.", "source": "Hana Brandt, Growth Analytics Lead"}], "howThisFits": "An early project, and the pattern that recurs: a sized diagnosis ahead of a thinner recommendation, here paired with an optimistic-only estimate.", "toolsUsed": [{"name": "Google Sheets", "logo": "https://www.google.com/s2/favicons?sz=64&domain=sheets.google.com", "features": "Step-by-step funnel build, conversion-rate splits, signup-lift sizing against a benchmark step"}, {"name": "Google Docs", "logo": "https://www.google.com/s2/favicons?sz=64&domain=docs.google.com", "features": "Conversion Recovery Recommendation, written recommendation-first"}, {"name": "Claude", "logo": "https://www.google.com/s2/favicons?sz=64&domain=claude.ai", "features": "Checking the benchmark assumption and which step was the constraint"}], "observableCounts": [{"label": "Funnel steps modeled", "value": "4"}, {"label": "Benchmark applied to the weak step", "value": "Yes (26% vs 40%)"}, {"label": "Sizing cases provided", "value": "1 (ceiling only)"}, {"label": "Revision cycles before sign-off", "value": "1"}], "teamFeedback": [{"initials": "HB", "name": "Hana Brandt", "role": "Growth Analytics Lead", "avatar": "https://i.pravatar.cc/150?u=hana-brandt", "feedback": "The funnel analysis was structured correctly. She split the path into steps, identified signup-start as the constraint at 26% against a roughly 40% benchmark, and ruled out the adjacent steps by their rates. The recovery was sized off those rates rather than guessed, but presented only as a ceiling, with no likely case and no adjustment for marginal users finishing at a lower rate. The recommendation named a direction without a specific change to test. The diagnosis was further along than the recommendation."}]}}, {"id": 2, "order": 2, "title": "Isolated Spotify's early-churn driver and scoped a $4M recovery", "company": "Spotify", "companyColor": "#1DB954", "companyLogo": "https://www.google.com/s2/favicons?sz=64&domain=spotify.com", "thumbnail": null, "videoUrl": null, "brief": "Segmented first-90-day Premium churn by tenure, isolated low early playlist adoption as the driver using cohort data and 1,100 exit surveys, and scoped the addressable recovery to about $4M of the $11.4M.", "whatUnlocked": "Cohort analysis, LTV/CAC, behavioral segmentation, opportunity sizing.", "score": null, "tags": ["Growth & Revenue"], "deliverables": [{"title": "Early-Tenure Churn Cohort Analysis", "file": null}, {"title": "Churn Root-Cause Diagnosis", "file": null}, {"title": "LTV Impact Model", "file": null}, {"title": "Subscriber Churn Reduction Proposal", "file": null}], "behavioralSignals": ["Segmented by tenure before drawing a conclusion", "Named the behavioral driver specifically", "Sized the addressable share rather than the full problem"], "feedbackQuote": "Driver isolated with cohort and survey evidence; recovery scoped to the addressable third; intervention underspecified.", "performanceReview": {"overallPerformance": "Meets expectations", "summary": "Segmented churn by tenure and plan, confirmed the rise sat in 0 to 90 day subscribers, and isolated low early playlist adoption as the driver using cohort data and 1,100 exit surveys. Sized the addressable recovery at about $4M, roughly a third of the $11.4M, rather than claiming the full amount back. The retention fix she proposed was directionally right and underspecified.", "whatLanded": [{"point": "Named a behavioral driver rather than dissatisfaction: early subscribers with few listening sessions in their final 30 days and no personalised-playlist engagement, with the cohort share quantified.", "source": "James Okafor, Head of Subscriber Growth"}, {"point": "Scoped the recovery to the share attributable to the driver, about $4M of the $11.4M, instead of assuming the full elevated churn was addressable. The cost build used the $18 re-acquisition cost net of the 22% re-subscription rate.", "source": "James Okafor, Head of Subscriber Growth"}], "whatMissed": [{"point": "The proposed day-7 playlist prompt was underspecified: no trigger logic, no content definition, and no contrast with the nudge already shipped. A prior experiment in the materials bore on it and was not used.", "source": "James Okafor, Head of Subscriber Growth"}], "howThisFits": "Her strongest mode: a framed, data-rich brief where the diagnosis and the sizing hold. The recommendation mechanism is the thinner half, as on Notion and Shopify.", "toolsUsed": [{"name": "Google Sheets", "logo": "https://www.google.com/s2/favicons?sz=64&domain=sheets.google.com", "features": "Tenure-bucket and plan churn pivots, monthly trend, LTV recovery model at 5.8% versus 3.5%"}, {"name": "Google Docs", "logo": "https://www.google.com/s2/favicons?sz=64&domain=docs.google.com", "features": "Churn Root-Cause Diagnosis, written recommendation-first"}, {"name": "Claude", "logo": "https://www.google.com/s2/favicons?sz=64&domain=claude.ai", "features": "Clustering 1,100 exit-survey responses, testing which signal separated early churners"}], "observableCounts": [{"label": "Tenure buckets segmented", "value": "4"}, {"label": "Churn-driver hypotheses evaluated", "value": "5"}, {"label": "Exit-survey responses reviewed", "value": "1,100"}, {"label": "Recovery scoped to addressable share", "value": "Yes (~$4M of $11.4M)"}, {"label": "Revision cycles before sign-off", "value": "2"}], "teamFeedback": [{"initials": "JO", "name": "James Okafor", "role": "Head of Subscriber Growth", "avatar": "https://i.pravatar.cc/150?u=james-okafor", "feedback": "She isolated low early playlist adoption as the driver using cohort segmentation and 1,100 exit surveys, rather than stopping at a general dissatisfaction read. The recovery was scoped to the share the driver explains, about $4M of the $11.4M, which is the right instinct and avoids overclaiming. The retention proposal was the weak part: a day-7 prompt with no trigger logic or content defined, and it did not use a prior experiment in the materials that was directly relevant."}]}}, {"id": 3, "order": 3, "title": "Sized Shopify's copywriting-ticket cost and proposed a deflection fix", "company": "Shopify", "companyColor": "#95BF47", "companyLogo": "https://www.google.com/s2/favicons?sz=64&domain=shopify.com", "thumbnail": null, "videoUrl": null, "brief": "Derived the ~$13M annual cost of copywriting support tickets from volume and per-ticket cost, and recommended an in-editor AI copy assistant targeting a 12%-to-6% reduction, about $6.5M.", "whatUnlocked": "Ticket categorization, cost-driver analysis, automation-opportunity identification.", "score": null, "tags": ["Operations"], "deliverables": [{"title": "Support Ticket Category Analysis", "file": null}, {"title": "Copywriting Demand Root-Cause", "file": null}, {"title": "Support Cost Model", "file": null}, {"title": "Customer Support Cost Reduction Proposal", "file": null}], "behavioralSignals": ["Built the cost from volume and rate, not the brief's figure", "Framed the target as halving, not eliminating", "Did not price merchant adoption of the fix"], "feedbackQuote": "Cost model derived from the data; savings rested on an adoption rate that was never examined.", "performanceReview": {"overallPerformance": "Meets expectations", "summary": "Categorised tickets, derived the roughly $13M cost from volume and per-ticket cost rather than the brief, and recommended an in-editor AI copy assistant targeting a 12% to 6% cut, about $6.5M. The recommendation rested on a merchant-adoption and deflection assumption she did not examine.", "whatLanded": [{"point": "Built the cost from ticket volume and per-ticket cost, and showed the copywriting share trend rather than a single figure.", "source": "Daniel Cho, Director of Merchant Operations"}, {"point": "Framed the target as halving demand, not eliminating it, which kept the $6.5M claim bounded.", "source": "Daniel Cho, Director of Merchant Operations"}], "whatMissed": [{"point": "The savings assumed merchants would adopt the assistant and that it would deflect tickets rather than redirect them to other categories. Neither was sized; no adoption range was offered.", "source": "Daniel Cho, Director of Merchant Operations"}], "howThisFits": "Cost diagnosis ahead of a recommendation that does not yet survive its own adoption question, the same shape as Notion.", "toolsUsed": [{"name": "Google Sheets", "logo": "https://www.google.com/s2/favicons?sz=64&domain=sheets.google.com", "features": "Ticket-category breakdown, copywriting-share trend, annual cost model from per-ticket economics"}, {"name": "Google Docs", "logo": "https://www.google.com/s2/favicons?sz=64&domain=docs.google.com", "features": "Copywriting Demand Root-Cause, written recommendation-first"}, {"name": "Claude", "logo": "https://www.google.com/s2/favicons?sz=64&domain=claude.ai", "features": "Clustering copywriting tickets into request types to name the dominant reason merchants ask for help"}], "observableCounts": [{"label": "Ticket categories analyzed", "value": "9"}, {"label": "Request-type clusters formed", "value": "4"}, {"label": "Adoption scenarios modeled", "value": "0"}, {"label": "Revision cycles before sign-off", "value": "2"}], "teamFeedback": [{"initials": "DC", "name": "Daniel Cho", "role": "Director of Merchant Operations", "avatar": "https://i.pravatar.cc/150?u=daniel-cho", "feedback": "The cost model was built from volume and rate rather than the figure in the brief, and the target was framed as halving demand, not eliminating it, which kept the number honest. The recommended in-editor assistant rested on two unexamined assumptions: that merchants would adopt it, and that it would deflect tickets rather than shift them to another category. Neither was sized, so the $6.5M is a ceiling resting on adoption nobody has tested."}]}}, {"id": 4, "order": 4, "title": "Decomposed Netflix's revenue slowdown into subscriber and ARPU drivers", "company": "Netflix", "companyColor": "#E50914", "companyLogo": "https://www.google.com/s2/favicons?sz=64&domain=netflix.com", "thumbnail": null, "videoUrl": null, "brief": "Split Netflix's 14%-to-6% growth decline into subscriber and ARPU contributions across eight quarters, attributed most of it to slowing regional subscriber adds, and modeled the path back toward 10% as a range.", "whatUnlocked": "Revenue decomposition, multi-driver diagnosis, sensitivity modeling.", "score": null, "tags": ["Growth & Revenue"], "deliverables": [{"title": "Revenue Driver Breakdown (8 quarters)", "file": null}, {"title": "Slowdown Diagnosis", "file": null}, {"title": "Growth Recovery Model", "file": null}, {"title": "Revenue Growth Recovery Proposal", "file": null}], "behavioralSignals": ["Separated the subscriber effect from the ARPU effect", "Modeled each lever independently and gave a range", "Directed the recovery at the lower-yield lever"], "feedbackQuote": "Decomposition separated the drivers correctly; the recovery aimed at the lower-yield lever.", "performanceReview": {"overallPerformance": "Meets expectations", "summary": "Separated the growth decline into subscriber and ARPU contributions across eight quarters, attributed most of the deceleration to slowing subscriber adds in two regions with ARPU flat, and modeled the path back toward 10% growth as a range on the supplied base. The recovery directed effort at acquiring subscribers in those same low-ARPU regions, which is defensible but the lower-yield lever for this business.", "whatLanded": [{"point": "Separated the subscriber effect from the ARPU effect rather than treating revenue as one line, and put most of the deceleration on regional subscriber adds, not price.", "source": "Marcus Tan, Director of Business Strategy"}, {"point": "Modeled the three levers independently and expressed the recovery as a range with the swing assumption flagged, not a single figure.", "source": "Marcus Tan, Director of Business Strategy"}], "whatMissed": [{"point": "The recovery leaned on subscriber acquisition in low-ARPU regions, where each added subscriber yields less than an ARPU move. She optimized the driver that fell rather than the lever with the most revenue per subscriber, which is where this business has found recent growth.", "source": "Marcus Tan, Director of Business Strategy"}], "howThisFits": "The decomposition is the clearest evidence of her analytical ceiling on a framed quantitative brief. The lever choice is the recommendation-side gap again, here as a strategy judgment rather than missing detail.", "toolsUsed": [{"name": "Google Sheets", "logo": "https://www.google.com/s2/favicons?sz=64&domain=sheets.google.com", "features": "Revenue equals subscribers times ARPU decomposition across 8 quarters, contribution attribution, regional subscriber splits, recovery range"}, {"name": "Google Docs", "logo": "https://www.google.com/s2/favicons?sz=64&domain=docs.google.com", "features": "Slowdown Diagnosis, written recommendation-first"}, {"name": "Claude", "logo": "https://www.google.com/s2/favicons?sz=64&domain=claude.ai", "features": "Testing whether the slowdown sat in subscribers or ARPU before modeling, surfacing the regional split"}], "observableCounts": [{"label": "Drivers decomposed", "value": "2 (subscribers, ARPU)"}, {"label": "Quarters analyzed", "value": "8"}, {"label": "Levers modeled independently", "value": "3"}, {"label": "Recovery expressed as range vs point", "value": "Range"}, {"label": "Revision cycles before sign-off", "value": "1"}], "teamFeedback": [{"initials": "MT", "name": "Marcus Tan", "role": "Director of Business Strategy", "avatar": "https://i.pravatar.cc/150?u=marcus-tan", "feedback": "The decomposition was the strongest part of the submission. She separated subscriber and ARPU contributions across eight quarters and attributed most of the deceleration to regional subscriber adds, with ARPU flat, and gave the recovery as a range rather than a point. The recovery proposal is where the judgment slipped: she directed effort at acquiring more subscribers in the regions that slowed, which are low-ARPU, when a subscriber there is worth less than an ARPU move almost anywhere. Strong diagnosis, a debatable strategic call."}]}, "videoDuration": "2:31", "videoCaption": "Walkthrough of the subscriber-versus-ARPU decomposition and the recovery call", "relevanceBadge": {"tone": "soft", "label": "Relevant to the role"}}, {"id": 5, "order": 5, "title": "Read Slack's onboarding experiment and scoped the rollout to where it landed", "company": "Slack", "companyColor": "#4A154B", "companyLogo": "https://www.google.com/s2/favicons?sz=64&domain=slack.com", "thumbnail": null, "videoUrl": null, "brief": "Confirmed Slack's guided-setup activation lift (+3.6 points, significant) was concentrated in teams of 2-10, treated the underpowered opt-out guardrail as unresolved, and recommended a scoped rollout to small teams.", "whatUnlocked": "A/B interpretation, statistical significance, guardrail metrics, decision under uncertainty.", "score": null, "tags": ["Growth & Revenue"], "deliverables": [{"title": "Onboarding Experiment Readout", "file": null}, {"title": "Scale-or-Revert Decision Memo", "file": null}], "behavioralSignals": ["Confirmed and segmented the lift before trusting it", "Treated a non-significant guardrail as unresolved, not clear", "Put the recommendation below the readout in the memo"], "feedbackQuote": "Read the experiment and the guardrail correctly; recommendation buried in the memo.", "performanceReview": {"overallPerformance": "Meets expectations", "summary": "Treatment activation, defined as 3+ members and a first message within 7 days, was 44.8% against 41.2% control, a 3.6-point lift significant at this sample and concentrated in teams of 2 to 10, flat for solo and large workspaces. The guardrail, 7-day notification opt-out, moved from 6.1% to 6.8%, not significant and on an underpowered test. She recommended scaling to small teams and monitoring opt-out. The memo opened with experiment design rather than the recommendation.", "whatLanded": [{"point": "Confirmed significance and segmented the lift, finding it concentrated in small teams and flat elsewhere, which is what scoped the rollout to small teams rather than all workspaces.", "source": "Noah Feldman, Product Analytics Manager"}, {"point": "Did not read a non-significant guardrail as no effect. She flagged the test as underpowered for a small opt-out increase and recommended monitoring with a stopping rule rather than dismissing it.", "source": "Noah Feldman, Product Analytics Manager"}], "whatMissed": [{"point": "The decision memo opened with the experiment design and placed the recommendation several paragraphs in. For a decision memo the call belongs first.", "source": "Noah Feldman, Product Analytics Manager"}], "howThisFits": "A counter-case to her usual pattern: here the judgment and the decision were the strong part and the gap was the write-up structure, not recommendation rigor.", "toolsUsed": [{"name": "Google Sheets", "logo": "https://www.google.com/s2/favicons?sz=64&domain=sheets.google.com", "features": "Treatment-versus-control activation, significance check, segment splits, guardrail comparison"}, {"name": "Google Docs", "logo": "https://www.google.com/s2/favicons?sz=64&domain=docs.google.com", "features": "Scale-or-Revert Decision Memo, written recommendation-first"}, {"name": "Claude", "logo": "https://www.google.com/s2/favicons?sz=64&domain=claude.ai", "features": "Checking the significance read and framing the underpowered-guardrail logic"}], "observableCounts": [{"label": "Primary and guardrail metrics evaluated", "value": "2"}, {"label": "Segments tested for heterogeneity", "value": "3"}, {"label": "Recommendation position in the memo", "value": "Paragraph 4"}, {"label": "Revision cycles before sign-off", "value": "1"}], "teamFeedback": [{"initials": "NF", "name": "Noah Feldman", "role": "Product Analytics Manager", "avatar": "https://i.pravatar.cc/150?u=noah-feldman", "feedback": "She confirmed the activation lift was significant and broke it out by segment, finding the gain lives in small teams and is flat for solo and large workspaces, which is what scoped her rollout recommendation. On the guardrail she did not treat a non-significant opt-out change as no effect; she called the test underpowered for a small harm and asked to monitor it with a stopping rule. The weakness was structural: the decision memo led with experiment design, and the actual recommendation sat in the fourth paragraph."}]}}, {"id": 6, "order": 6, "title": "Traced Airbnb's host cancellations to calendar-sync conflicts", "company": "Airbnb", "companyColor": "#FF5A5F", "companyLogo": "https://www.google.com/s2/favicons?sz=64&domain=airbnb.com", "thumbnail": null, "videoUrl": null, "brief": "Segmented rising host cancellations by reason code and tenure, isolated calendar-sync conflicts among multi-listing hosts as the lead driver, and matched an operational fix to it.", "whatUnlocked": "Marketplace root-cause diagnosis, behavioral segmentation in an operations context.", "score": null, "tags": ["Operations"], "deliverables": [{"title": "Host Cancellation Trend Analysis", "file": null}, {"title": "Cancellation Reason-Code Root-Cause", "file": null}, {"title": "Cancellation Cost Model", "file": null}, {"title": "Host Cancellation Reduction Proposal", "file": null}], "behavioralSignals": ["Segmented past raw reason codes to a host sub-segment", "Tied the fix to the named driver", "Did not isolate the share the fix would address"], "feedbackQuote": "Driver found via segmentation; the $3M savings did not isolate what the fix actually addresses.", "performanceReview": {"overallPerformance": "Meets expectations", "summary": "Segmented cancellations by reason code and host tenure and isolated calendar-sync conflicts among multi-listing hosts as the lead driver, then tied the fix to it. The cost model was the weaker component: the $3M savings carried the per-cancellation cost without isolating what share of cancellations the calendar fix would actually remove.", "whatLanded": [{"point": "Segmented past the raw reason codes to find the calendar-sync problem concentrated in multi-listing hosts, which is the actionable cut rather than the headline reason.", "source": "Sophia Martinez, Director of Marketplace Operations"}, {"point": "Tied the operational fix to that specific driver rather than proposing a blanket policy.", "source": "Sophia Martinez, Director of Marketplace Operations"}], "whatMissed": [{"point": "The $3M assumes the move from 14% to 10% is fully addressed by the calendar fix. Cancellations have several causes, and she did not size the share the fix actually removes, so the savings is overstated.", "source": "Sophia Martinez, Director of Marketplace Operations"}], "howThisFits": "Here the driver work led and the financial model trailed, the reverse of Notion and Shopify. Across the set, one of the two halves leads and the other lags rather than both landing evenly.", "toolsUsed": [{"name": "Google Sheets", "logo": "https://www.google.com/s2/favicons?sz=64&domain=sheets.google.com", "features": "Cancellation-rate trend, reason-code and tenure segmentation, cost rollup"}, {"name": "Google Docs", "logo": "https://www.google.com/s2/favicons?sz=64&domain=docs.google.com", "features": "Cancellation Reason-Code Root-Cause, written recommendation-first"}, {"name": "Claude", "logo": "https://www.google.com/s2/favicons?sz=64&domain=claude.ai", "features": "Testing which reason-code and host-segment combination explained the rise"}], "observableCounts": [{"label": "Segmentation axes used", "value": "2 (reason code, host tenure)"}, {"label": "Reason-code categories analyzed", "value": "4"}, {"label": "Addressable share isolated in the cost model", "value": "No"}, {"label": "Revision cycles before sign-off", "value": "2"}], "teamFeedback": [{"initials": "SM", "name": "Sophia Martinez", "role": "Director of Marketplace Operations", "avatar": "https://i.pravatar.cc/150?u=sophia-martinez", "feedback": "She segmented by reason code and host tenure rather than acting on the raw codes, and found the calendar-sync problem concentrated in multi-listing hosts, then matched the fix to that driver. The cost model was the weak point: the $3M savings assumes the full move from 14% to 10% comes from the calendar fix, when cancellations have several causes. She did not isolate the share the fix removes, so the savings reads high."}]}}, {"id": 7, "order": 7, "title": "Mapped Amazon's fulfillment delays to the quality-check bottleneck", "company": "Amazon", "companyColor": "#FF9900", "companyLogo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com", "thumbnail": null, "videoUrl": null, "brief": "Mapped the five-stage pick-to-ship process across six fulfillment centers, identified the quality-check step as the bottleneck after the protocol change, and modeled the dispatch-cost recovery at three late-dispatch rates.", "whatUnlocked": "Process mapping, bottleneck identification, throughput and time-based KPIs, sensitivity under operational constraints.", "score": null, "tags": ["Operations"], "deliverables": [{"title": "Pick-to-Ship Process Map and Cycle-Time Overview", "file": null}, {"title": "Bottleneck Diagnosis", "file": null}, {"title": "Dispatch Cost Model", "file": null}, {"title": "Fulfillment Delay Reduction Proposal", "file": null}], "behavioralSignals": ["Mapped all five stages before naming the bottleneck", "Ruled out the competing cause explicitly", "Did not price the defect risk of the sampling fix"], "feedbackQuote": "Widest-scope work in the block; sampling recommendation left its defect-risk tradeoff unpriced.", "performanceReview": {"overallPerformance": "Meets expectations", "summary": "Mapped all five stages, identified the quality-check step as the bottleneck after the protocol change by reconciling cycle-time data with floor notes, and ruled out the dispatch-staging change as the primary cause. Modeled cost at 11%, 8%, and 6% late dispatch, so the case held under a partial fix: returning to 6% recovers about $6M, an 8% outcome about $3.6M. The recommendation to move quality check to 30% sampling did not price the defect risk it introduces.", "whatLanded": [{"point": "Mapped all five stages and showed which one grew rather than reporting the 4.2 to 6.1 hour headline. The quality-check step carried most of the increase after the new protocol.", "source": "Rachel Nguyen, Senior Manager Fulfillment Operations"}, {"point": "Reconciled the cycle-time data with the floor notes and ruled out the dispatch-staging change as the primary cause rather than leaving two candidates open.", "source": "Rachel Nguyen, Senior Manager Fulfillment Operations"}, {"point": "Modeled cost at three rates, so the recovery survives a partial fix: about $6M back at 6%, about $3.6M at 8%.", "source": "Rachel Nguyen, Senior Manager Fulfillment Operations"}], "whatMissed": [{"point": "Moving quality check from full inspection to 30% sampling raises defect and customer-impact risk, the first objection the recommendation would draw in review, and she did not price or bound it.", "source": "Rachel Nguyen, Senior Manager Fulfillment Operations"}], "howThisFits": "The widest-scope work in the block, and it holds up on the analytical side: five stages, a ruled-out alternative, a three-rate sensitivity case. The unpriced risk on the recommendation is the same recommendation-side gap, on the most consequential fix.", "toolsUsed": [{"name": "Google Sheets", "logo": "https://www.google.com/s2/favicons?sz=64&domain=sheets.google.com", "features": "Stage-level cycle-time pivots, process map with per-stage share, dispatch cost model at 11%, 8%, and 6%"}, {"name": "Google Docs", "logo": "https://www.google.com/s2/favicons?sz=64&domain=docs.google.com", "features": "Bottleneck Diagnosis, written recommendation-first"}, {"name": "Claude", "logo": "https://www.google.com/s2/favicons?sz=64&domain=claude.ai", "features": "Pulling bottleneck signals from unstructured floor notes, testing the quality-check cause against the dispatch-staging alternative"}], "observableCounts": [{"label": "Process stages mapped", "value": "5"}, {"label": "Bottleneck candidates evaluated", "value": "2"}, {"label": "Cost scenarios modeled", "value": "3 (11%, 8%, 6%)"}, {"label": "Downside of the recommendation priced", "value": "No"}, {"label": "Revision cycles before sign-off", "value": "2"}], "teamFeedback": [{"initials": "RN", "name": "Rachel Nguyen", "role": "Senior Manager Fulfillment Operations", "avatar": "https://i.pravatar.cc/150?u=rachel-nguyen", "feedback": "The widest-scope submission in the set. She mapped every stage, identified the quality-check step as where the time went after the protocol change, and confirmed it by reconciling cycle-time data with the floor notes instead of trusting one source. She also ruled out the dispatch-staging change rather than hedging between two causes, and modeled cost at three rates so the recovery holds under a partial fix. The gap is on the recommendation: moving quality check to 30% sampling raises defect risk, and she did not price or bound that, which is the first question it draws in review."}]}, "videoDuration": "2:48", "videoCaption": "Walkthrough of the pick-to-ship process map and the quality-check bottleneck call", "featured": true}], "experience": [{"id": 1, "organization": "Wealthsimple", "logo": "https://www.google.com/s2/favicons?sz=64&domain=wealthsimple.com", "type": "Internship", "location": "Toronto, Canada · Hybrid", "roles": [{"title": "Data & Analytics Intern", "period": "May 2024 to Aug 2024", "description": "Supported the growth analytics team with funnel reporting and weekly KPI dashboards for the self-serve onboarding funnel.", "skills": ["Funnel analysis", "Google Sheets", "SQL (basic)"]}]}, {"id": 2, "organization": "TMU Analytics Society", "logo": "https://www.google.com/s2/favicons?sz=64&domain=torontomu.ca", "type": "Part-time", "location": "Toronto, Canada · On-site", "roles": [{"title": "Case Team Lead", "period": "Sep 2023 to Apr 2024", "description": "Led a four-person case team to two regional finals and owned the quantitative modeling sections of each submission.", "skills": ["Financial modeling", "Presentation"]}]}], "academics": [{"id": 1, "institution": "Toronto Metropolitan University", "degree": "Bachelor of Commerce, Business Management", "period": "Sep 2021 to Apr 2025", "gpa": "3.4/4.0", "note": "Analytics concentration. Case competition team.", "logo": "https://www.google.com/s2/favicons?sz=64&domain=torontomu.ca"}], "certificates": [{"id": 1, "title": "Google Data Analytics Professional Certificate", "issuer": "Google", "issued": "Aug 2024", "logo": "https://www.google.com/s2/favicons?sz=64&domain=google.com", "credentialUrl": ""}, {"id": 2, "title": "SQL for Data Analysis", "issuer": "DataCamp", "issued": "Jun 2024", "logo": "https://www.google.com/s2/favicons?sz=64&domain=datacamp.com", "credentialUrl": ""}], "abilities": {"concentrationDenominator": 7, "capabilityPortrait": "Chloe works most effectively on a framed problem with data in hand. Across seven scenarios she built funnel, cohort, decomposition, and cost models, isolated a single driver backed by segmentation, sized the opportunity, and opened the write-up with the recommendation. Her models state assumptions inline and carry a sensitivity range on the larger ones. Two limits are consistent. On a loose brief her structure follows a manager scoping the question rather than precedes it, and on most projects one side, the diagnosis or the recommendation-and-cost work, is further along than the other. The work was done in spreadsheets with an AI assistant; SQL and BI tooling were not part of this block. She has not reached measurement design, open-ended strategy, or AI-workflow building, which begin later in the track. On the foundational, most scaffolded scenarios her output meets the senior-practitioner bar; the harder, less scaffolded work is untested.", "domainSkills": [{"category": "Analysis & Modeling", "tag": "Core", "skills": [{"name": "Funnel and conversion analysis", "projectCount": 1, "projects": [{"scenarioId": 1, "label": "Notion", "logo": "https://www.google.com/s2/favicons?sz=64&domain=notion.so"}]}, {"name": "Cohort analysis", "projectCount": 2, "projects": [{"scenarioId": 2, "label": "Spotify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=spotify.com"}, {"scenarioId": 4, "label": "Netflix", "logo": "https://www.google.com/s2/favicons?sz=64&domain=netflix.com", "complex": true}]}, {"name": "Churn and retention analysis", "projectCount": 1, "projects": [{"scenarioId": 2, "label": "Spotify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=spotify.com"}]}, {"name": "Revenue decomposition", "projectCount": 1, "projects": [{"scenarioId": 4, "label": "Netflix", "logo": "https://www.google.com/s2/favicons?sz=64&domain=netflix.com", "complex": true}]}, {"name": "Unit economics (LTV/CAC)", "projectCount": 1, "projects": [{"scenarioId": 2, "label": "Spotify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=spotify.com"}]}, {"name": "Opportunity sizing", "projectCount": 4, "projects": [{"scenarioId": 2, "label": "Spotify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=spotify.com"}, {"scenarioId": 3, "label": "Shopify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=shopify.com"}, {"scenarioId": 4, "label": "Netflix", "logo": "https://www.google.com/s2/favicons?sz=64&domain=netflix.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}, {"name": "Sensitivity modeling", "projectCount": 2, "projects": [{"scenarioId": 4, "label": "Netflix", "logo": "https://www.google.com/s2/favicons?sz=64&domain=netflix.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com", "complex": true}]}]}, {"category": "Operations & Process", "tag": "Core", "skills": [{"name": "Process mapping", "projectCount": 1, "projects": [{"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com", "complex": true}]}, {"name": "Bottleneck identification", "projectCount": 1, "projects": [{"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com", "complex": true}]}, {"name": "Cost-driver analysis", "projectCount": 3, "projects": [{"scenarioId": 3, "label": "Shopify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=shopify.com"}, {"scenarioId": 6, "label": "Airbnb", "logo": "https://www.google.com/s2/favicons?sz=64&domain=airbnb.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}, {"name": "Root-cause diagnosis", "projectCount": 3, "projects": [{"scenarioId": 2, "label": "Spotify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=spotify.com"}, {"scenarioId": 6, "label": "Airbnb", "logo": "https://www.google.com/s2/favicons?sz=64&domain=airbnb.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}, {"name": "Throughput and time-based KPIs", "projectCount": 1, "projects": [{"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}]}, {"category": "Experimentation & Decision", "tag": "Applied", "skills": [{"name": "A/B interpretation", "projectCount": 1, "projects": [{"scenarioId": 5, "label": "Slack", "logo": "https://www.google.com/s2/favicons?sz=64&domain=slack.com"}]}, {"name": "Statistical significance", "projectCount": 1, "projects": [{"scenarioId": 5, "label": "Slack", "logo": "https://www.google.com/s2/favicons?sz=64&domain=slack.com"}]}, {"name": "Guardrail metrics", "projectCount": 1, "projects": [{"scenarioId": 5, "label": "Slack", "logo": "https://www.google.com/s2/favicons?sz=64&domain=slack.com"}]}, {"name": "Decision under uncertainty", "projectCount": 1, "projects": [{"scenarioId": 5, "label": "Slack", "logo": "https://www.google.com/s2/favicons?sz=64&domain=slack.com"}]}]}], "toolsByCapability": [{"name": "Google Sheets", "logo": "https://www.google.com/s2/favicons?sz=64&domain=sheets.google.com", "projectCount": 7, "features": [{"name": "Quantitative modeling", "uses": ["Pivot tables segmenting churn by tenure bucket and plan", "Decomposition formulas splitting revenue into subscriber and ARPU terms", "Stage-by-stage cycle-time pivots across the process map"]}, {"name": "Cost and opportunity sizing", "uses": ["Cost built up from per-unit economics (volume times rate)", "Addressable-recovery formula netting re-acquisition cost against re-subscription rate", "Benchmark-gap sizing applied to the weakest funnel step"]}, {"name": "Sensitivity scenarios", "uses": ["Data table flexing the late-dispatch rate across three cases", "Lever-by-lever recovery range with the swing assumption isolated"]}]}, {"name": "Claude", "logo": "https://www.google.com/s2/favicons?sz=64&domain=claude.ai", "projectCount": 7, "features": [{"name": "Hypothesis exploration", "uses": ["Prompting to test which segment drove a change before modeling", "Pressure-testing whether a slowdown sat in volume or in rate"]}, {"name": "Qualitative synthesis", "uses": ["Clustering 1,100 exit-survey responses into themes", "Pulling bottleneck signals out of unstructured floor notes"]}, {"name": "Draft review", "uses": ["Flagging unsupported claims in the draft before submission", "Checking the written recommendation against the model figures"]}]}, {"name": "Google Docs", "logo": "https://www.google.com/s2/favicons?sz=64&domain=docs.google.com", "projectCount": 7, "features": [{"name": "Recommendation memos", "uses": ["Recommendation-first structure with the call in the opening line", "Two-section proposal and a scale-or-revert decision memo"]}]}], "communication": [{"name": "Written communication", "status": "demonstrated", "summary": "Opens written work with the recommendation and the number.", "observation": "Across 7 manager reviews of submitted work, 6 opened with the recommendation; the Slack memo opened with experiment design instead.", "sources": [{"scenarioId": 2, "label": "Spotify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=spotify.com"}, {"scenarioId": 4, "label": "Netflix", "logo": "https://www.google.com/s2/favicons?sz=64&domain=netflix.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}, {"name": "Quantitative defense", "status": "demonstrated", "summary": "States assumptions so the number can be checked.", "observation": "6 of 7 models stated assumptions inline; the Amazon model carried a three-rate sensitivity range. No model was submitted with an unstated key assumption.", "sources": [{"scenarioId": 4, "label": "Netflix", "logo": "https://www.google.com/s2/favicons?sz=64&domain=netflix.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}, {"name": "Verbal presentation", "status": "demonstrated", "summary": "Presents findings to the project team at the close of each scenario.", "observation": "Reviews across the scenarios credited a clear structure and a recommendation-first open. Handling of unscripted follow-up questions was rated developing.", "sources": [{"scenarioId": 4, "label": "Netflix", "logo": "https://www.google.com/s2/favicons?sz=64&domain=netflix.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}, {"name": "Stakeholder breadth and live defense", "status": "not-yet", "summary": "Each brief had a single named decision-maker. Aligning multiple or conflicting stakeholders, and defending a contested call under real-time challenge beyond prepared-presentation Q&A, were not tested.", "observation": "Not observed in the seven completed scenarios; the track introduces multi-stakeholder and live-defense scenarios later.", "sources": []}], "workingPatterns": [{"name": "Sizes the opportunity before proposing a fix", "summary": "Quantifies the prize before naming an action.", "evidence": "Sized the opportunity in dollars or the target metric before recommending in 6 of 7 projects. On Notion she sized it in signups only.", "sources": [{"scenarioId": 2, "label": "Spotify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=spotify.com"}, {"scenarioId": 4, "label": "Netflix", "logo": "https://www.google.com/s2/favicons?sz=64&domain=netflix.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}, {"name": "Commits to one driver with evidence", "summary": "Names a single driver from segmentation rather than a general conclusion.", "evidence": "Named one driver in 6 of 7 diagnoses. On Amazon she ruled out the dispatch-staging change before settling on the quality-check step.", "sources": [{"scenarioId": 2, "label": "Spotify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=spotify.com"}, {"scenarioId": 6, "label": "Airbnb", "logo": "https://www.google.com/s2/favicons?sz=64&domain=airbnb.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}, {"name": "Checks data against qualitative evidence", "summary": "Reconciles the numbers with notes or survey text before committing.", "evidence": "In 3 of 7 projects she confirmed the quantitative finding against unstructured text, including the Amazon floor notes and the Spotify exit surveys.", "sources": [{"scenarioId": 2, "label": "Spotify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=spotify.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}, {"name": "One half leads, the other lags", "summary": "On most projects either the diagnosis or the recommendation-and-cost work is further along, rather than both landing evenly.", "evidence": "Recommendation lagged a stronger diagnosis on Notion, Shopify, and Amazon; the cost model lagged a stronger driver on Airbnb. The two came together most evenly on Netflix and Spotify.", "sources": [{"scenarioId": 1, "label": "Notion", "logo": "https://www.google.com/s2/favicons?sz=64&domain=notion.so"}, {"scenarioId": 3, "label": "Shopify", "logo": "https://www.google.com/s2/favicons?sz=64&domain=shopify.com"}, {"scenarioId": 6, "label": "Airbnb", "logo": "https://www.google.com/s2/favicons?sz=64&domain=airbnb.com"}, {"scenarioId": 7, "label": "Amazon", "logo": "https://www.google.com/s2/favicons?sz=64&domain=amazon.com"}]}]}};</script>
+<script type="text/babel">
+const { useState, useRef, useEffect } = React;
+const DATA = window.DATA;
+const V = getComputedStyle(document.documentElement);
+const c = (n)=>V.getPropertyValue(n).trim();
+const F = { head:"var(--f-head)", body:"var(--f-body)", mono:"var(--f-mono)" };
+const fmt = (n)=>n.toLocaleString("en-US");
+
+/* ── derived per spec (difficulty/scores derived, flagged) ── */
+const SCORE = {
+  1:{ tier:"Intermediate", band:"Meets",       score:1200,  short:"Signup Funnel Diagnosis",   line:"Traced signup drop-off to three fixable steps.", desc:"Broke the self-serve signup funnel into steps, pinned the biggest drop-off against benchmark, and named the three fixes that recover the most users." },
+  3:{ tier:"Intermediate", band:"Meets",       score:2800,  short:"Support-Ticket Cost",       line:"Priced the true cost of a support ticket.", desc:"Priced the fully-loaded cost of a support ticket, then showed which ticket types are worth automating first." },
+  2:{ tier:"Intermediate", band:"Exceeds",     score:3400,  short:"Early-Churn Analysis",      line:"Found the first-two-week churn cliff.", desc:"Found the first-two-week churn cliff, isolated the accounts most at risk, and flagged the onboarding moment that loses them." },
+  4:{ tier:"Intermediate", band:"Exceeds",     score:8000,  short:"Revenue Decomposition",     line:"Broke revenue into price, volume, and mix.", desc:"Split revenue into price, volume, and mix so the team could see exactly which lever moved the number, and by how much." },
+  5:{ tier:"Intermediate", band:"Meets",       score:6000,  short:"Onboarding Experiment",     line:"Designed and read the guided-setup A/B test.", desc:"Designed and read a guided-setup A/B test end to end, from hypothesis and sample size to a clean, decision-ready result." },
+  6:{ tier:"Independent", band:"Exceeds",     score:18000, short:"Cancellation Root-Cause",   line:"Narrowed cancellations to the costly, avoidable few.", desc:"Narrowed cancellations to the costly, avoidable few, quantified the annual bleed, and pointed to the single fix with the biggest payback." },
+  7:{ tier:"Independent", band:"Exceptional", score:24000, short:"Fulfillment Optimization",  line:"Optimized fulfillment under cost and SLA limits.", desc:"Optimized fulfillment under real cost and SLA limits, modeling the trade-offs to find the routing that saves the most without breaking promises.", standout:true },
+};
+const ORDER=[1,3,2,4,5,6,7];
+const LEVEL=4, TIER="Capable";
+const MATCH=92;
+/* ratings out of 10 (no point system) */
+const RATING={1:8.2, 3:8.0, 2:8.7, 4:9.0, 5:8.4, 6:9.1, 7:9.5};
+const OVERALL=8.7;
+/* real assets (Zero Portfolio/images) */
+const PHOTO="images/profiles/dhruv-profile.png";
+const COMPANY_LOGO={Notion:"images/logos/notion.png",Spotify:"images/logos/spotify.png",Shopify:"images/logos/shopify.png",Netflix:"images/logos/netflix.png",Airbnb:"images/logos/airbnb.png"};
+const THUMB={Spotify:"images/thumbnails/spotify-thumbnail.png",Shopify:"images/thumbnails/shopify-thumbnail.png",Airbnb:"images/thumbnails/airbnb-thumbnail.png"};
+const TOOL_LOGO={
+  "Google Sheets":"images/logos/google-sheets.png",
+  "Google Docs":"https://www.gstatic.com/images/branding/product/2x/docs_2020q4_48dp.png",
+  "Claude":"images/logos/claude.png",
+  "Amplitude":"https://www.google.com/s2/favicons?sz=128&domain=amplitude.com",
+  "Looker Studio":"images/logos/looker-studio.png",
+  "Figma":"images/logos/figma.png",
+};
+const tlogo=(t)=>TOOL_LOGO[t.name]||t.logo;
+const clogo=(company,fallback)=>COMPANY_LOGO[company]||fallback;
+const skillPct=(b)=>b==="Excellent"?95:b==="Strong"?80:b==="Good"?66:b==="Performing"?54:36;
+const SKILLS=[
+  {name:"Data Analysis",badge:"Excellent"},{name:"Metric Definition",badge:"Excellent"},
+  {name:"Problem Framing",badge:"Strong"},{name:"Spreadsheet Modeling",badge:"Strong"},
+  {name:"Data Storytelling",badge:"Strong"},{name:"Experiment Design",badge:"Good"},
+  {name:"Executive Communication",badge:"Performing"},{name:"Financial Modeling",badge:"Performing"},
+  {name:"Causal Inference",badge:"Developing"},{name:"SQL at scale",badge:"Developing"},
+];
+const TOOLS=[
+  {name:"Google Sheets",logo:"https://www.google.com/s2/favicons?sz=64&domain=sheets.google.com"},
+  {name:"Claude",logo:"https://www.google.com/s2/favicons?sz=64&domain=claude.ai"},
+  {name:"Google Docs",logo:"https://www.google.com/s2/favicons?sz=64&domain=docs.google.com"},
+  {name:"Amplitude",logo:"https://www.google.com/s2/favicons?sz=64&domain=amplitude.com"},
+];
+const projFromIds=(ids)=>ids.map(id=>{const s=DATA.scenarios.find(x=>x.id===id); return s?{company:s.company,short:(SCORE[id]||{}).short||s.title,logo:clogo(s.company,s.companyLogo)}:null;}).filter(Boolean);
+/* recruiter criteria — label + the projects that demonstrate it (mid = related projects). Derived, flagged. */
+const CRIT={
+  great:[{label:"Quantitative analysis",ids:[1,2,4,7]},{label:"Metric fluency",ids:[1,4,5]},{label:"Self-directed delivery",ids:[6,7]}],
+  mid:[{label:"Experiment design",ids:[5,4]},{label:"Executive communication",ids:[4,7,5]}],
+  dev:[{label:"SQL at scale",ids:[]},{label:"Financial modeling",ids:[3,6]}],
+};
+const ELIGIBLE=["Work authorization","Level requirement","Scenario coverage","Assessment complete"];
+/* skill → projects where demonstrated (derived, flagged) */
+const SKILL_SCENARIOS={"Data Analysis":[1,2,4,7],"Metric Definition":[1,4,5],"Problem Framing":[4,6,7],"Spreadsheet Modeling":[2,4,7],"Data Storytelling":[4,5,6],"Experiment Design":[5,4],"Executive Communication":[4,5,7],"Financial Modeling":[3,4,6],"Causal Inference":[2,6,7],"SQL at scale":[]};
+const SKILL_PROJECTS=Object.fromEntries(Object.entries(SKILL_SCENARIOS).map(([k,v])=>[k,projFromIds(v)]));
+const SKILL_ICON={"Data Analysis":"chart","Metric Definition":"target","Problem Framing":"branch","Spreadsheet Modeling":"grid","Data Storytelling":"book","Experiment Design":"flask","Executive Communication":"chat","Financial Modeling":"dollar","Causal Inference":"merge","SQL at scale":"db"};
+const badgeStyle=(b)=>{
+  if(b==="Excellent") return {color:c("--signal"),background:c("--signal-soft")};
+  if(b==="Strong")    return {color:c("--ink"),border:`1px solid ${c("--line")}`};
+  if(b==="Good")      return {color:c("--ink-2"),border:`1px solid ${c("--line-soft")}`};
+  if(b==="Performing")return {color:c("--ink-2"),border:`1px solid ${c("--line-soft")}`};
+  return {color:c("--ink-3"),border:`1px solid ${c("--line-soft")}`};
+};
+
+/* ═══ ICONS ═══ */
+const Ic=({d,s=16,col="currentColor",f="none",sw=1.7,st={}})=>(
+  <svg width={s} height={s} viewBox="0 0 24 24" fill={f} stroke={col} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" style={{display:"block",flexShrink:0,...st}} aria-hidden="true">
+    {Array.isArray(d)?d.map((p,i)=><path key={i} d={p}/>):<path d={d}/>}
+  </svg>
+);
+const IcPlay=(p)=><Ic d="M6 4l14 8-14 8V4z" f={p.f||"currentColor"} sw={0} {...p}/>;
+const IcArrowL=(p)=><Ic d="M15 18l-6-6 6-6" {...p}/>;
+const IcArrowR=(p)=><Ic d="M9 6l6 6-6 6" {...p}/>;
+const IcCheck=(p)=><Ic d="M20 6L9 17l-5-5" {...p}/>;
+const IcX=(p)=><Ic d={["M18 6L6 18","M6 6l12 12"]} {...p}/>;
+const IcHeart=(p)=><Ic d="M20.8 4.6a5.5 5.5 0 00-7.8 0L12 5.6l-1-1a5.5 5.5 0 00-7.8 7.8l8.8 8.8 8.8-8.8a5.5 5.5 0 000-7.8z" {...p}/>;
+const IcDoc=(p)=><Ic d={["M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z","M14 3v5h5"]} {...p}/>;
+const IcUpRight=(p)=><Ic d={["M7 17L17 7","M8 7h9v9"]} {...p}/>;
+const IcDownload=(p)=><Ic d={["M12 3v11","M7 10l5 5 5-5","M5 20h14"]} {...p}/>;
+const IcStar=(p)=><Ic d="M12 3l2.5 5.6 6 .6-4.5 4 1.3 5.9L12 21.8 6.7 19.1 8 13.2 3.5 9.2l6-.6L12 3z" f={p.f||"currentColor"} sw={0} {...p}/>;
+const skillIcon=(name,sz=18,col)=>{
+  const P={ chart:["M4 20V10","M10 20V4","M16 20v-8","M2 20h20"], target:["M12 21a9 9 0 100-18 9 9 0 000 18z","M12 16a4 4 0 100-8 4 4 0 000 8z"], branch:["M6 3v12","M18 9a3 3 0 01-3 3H9","M6 21a3 3 0 100-6 3 3 0 000 6z","M18 9a3 3 0 100-6 3 3 0 000 6z"], grid:["M4 4h16v16H4z","M4 10h16","M4 15h16","M10 4v16","M15 4v16"], book:["M4 19.5A2.5 2.5 0 016.5 17H20","M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"], flask:["M9 3h6","M10 3v6l-5.5 9.5A2 2 0 006.2 21h11.6a2 2 0 001.7-2.5L14 9V3","M7.5 15h9"], chat:["M21 15a2 2 0 01-2 2H8l-4 4V5a2 2 0 012-2h13a2 2 0 012 2z"], dollar:["M12 2v20","M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"], merge:["M6 3v12","M6 21a3 3 0 100-6 3 3 0 000 6z","M18 6a3 3 0 100-6 3 3 0 000 6z","M18 6a9 9 0 01-9 9"], db:["M12 8c4.4 0 8-1.3 8-3s-3.6-3-8-3-8 1.3-8 3 3.6 3 8 3z","M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5","M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"] }[SKILL_ICON[name]||"chart"];
+  return <Ic d={P} s={sz} col={col||c("--ink")} sw={1.6}/>;
+};
+const IcBook=(p)=><Ic d={["M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z","M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"]} {...p}/>;
+const IcUsers=(p)=><Ic d={["M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2","M9 11a4 4 0 100-8 4 4 0 000 8z","M23 21v-2a4 4 0 00-3-3.87","M16 3.13a4 4 0 010 7.75"]} {...p}/>;
+const IcTrend=(p)=><Ic d={["M23 6l-9.5 9.5-5-5L1 18","M17 6h6v6"]} {...p}/>;
+const IcGear=(p)=><Ic d={["M12 15a3 3 0 100-6 3 3 0 000 6z","M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-2.82 1.17V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9z"]} {...p}/>;
+const IcBolt=(p)=><Ic d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5z" f={p.f||"currentColor"} sw={0} {...p}/>;
+/* laurel leaf — brand lime. LEFT = base paths flipped (-scaleX); RIGHT = base paths. */
+const Laurel=({flip,size=40,col="#1F1D1E"})=>(
+  <svg width={Math.round(size*22/46)} height={size} viewBox="0 0 22 46" fill="none" style={{transform:flip?"none":"scaleX(-1)",color:col,display:"block"}} aria-hidden="true">
+    <path d="M0 44.2922C1.14739 43.1446 3.4424 36.2606 16.0631 39.7027C15.2982 43.1448 11.0147 48.8816 0 44.2922Z" fill="currentColor"/>
+    <path d="M21.885 25.2823C22.5227 28.7501 20.8149 35.7034 8.88309 35.7721C9.49228 34.2682 9.17907 25.9342 21.885 25.2823Z" fill="currentColor"/>
+    <path d="M20.2805 12.0451C21.8213 15.2166 22.0328 22.3744 10.5526 25.6274C10.738 24.0154 8.21024 16.0669 20.2805 12.0451Z" fill="currentColor"/>
+    <path d="M9.08925 0C12.0529 1.9102 15.9507 7.91541 7.82985 16.6569C7.15072 15.1828 0.864008 9.70431 9.08925 0Z" fill="currentColor"/>
+  </svg>
+);
+/* overall-performance medal (icons0 solar:medal-star) */
+const MedalStar=({s=30,col})=>(
+  <svg width={s} height={s} viewBox="0 0 24 24" fill="none" style={{display:"block"}} aria-hidden="true"><g stroke={col||c("--ink")} strokeWidth="1.5" fill="none">
+    <path d="M17 8V6c0-1.886 0-2.828-.586-3.414S14.886 2 13 2h-2c-1.886 0-2.828 0-3.414.586S7 4.114 7 6v2"/>
+    <path d="M10.564 5.783a3 3 0 0 1 2.872 0l4.794 2.614a3 3 0 0 1 1.564 2.634v4.938a3 3 0 0 1-1.564 2.634l-4.794 2.614a3 3 0 0 1-2.872 0l-4.795-2.614a3 3 0 0 1-1.563-2.634V11.03a3 3 0 0 1 1.563-2.634z"/>
+    <path d="M11.146 11.523c.38-.682.57-1.023.854-1.023s.474.341.854 1.023l.098.176c.108.194.162.29.246.355c.085.063.19.087.4.135l.19.043c.738.167 1.107.25 1.195.533c.088.282-.164.576-.667 1.164l-.13.152c-.143.168-.215.251-.247.355s-.021.214 0 .438l.02.203c.076.784.114 1.177-.115 1.351c-.23.175-.576.016-1.267-.302l-.178-.083c-.197-.09-.295-.135-.399-.135s-.202.045-.399.135l-.178.083c-.691.318-1.037.477-1.267.302c-.23-.174-.191-.567-.115-1.351l.02-.203c.021-.224.032-.335 0-.438c-.032-.104-.104-.187-.247-.355l-.13-.152c-.503-.588-.755-.882-.667-1.164c.088-.283.457-.366 1.195-.533l.19-.043c.21-.048.315-.072.4-.135c.084-.064.138-.161.246-.355z"/>
+  </g></svg>
+);
+const COACH_PHOTO="images/profiles/coach.png";
+
+/* ═══ PRIMITIVES ═══ */
+const Logo=({src,size=16,rad=5,grey,st={}})=>(<img src={src} alt="" style={{width:size,height:size,borderRadius:rad,objectFit:"contain",...st}} onError={e=>{e.target.style.visibility="hidden";}}/>);
+const LogoStack=({items,size=20,max=4})=>{
+  const show=items.slice(0,max);
+  return (<div style={{display:"flex",alignItems:"center"}}>
+    {show.map((t,i)=>(<div key={i} title={t.name} style={{width:size+8,height:size+8,borderRadius:"50%",background:c("--bg"),border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",marginLeft:i?-9:0,zIndex:show.length-i}}><Logo src={t.logo} size={size-4} grey/></div>))}
+    {items.length>max && <div style={{width:size+8,height:size+8,borderRadius:"50%",background:c("--sunken"),border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",marginLeft:-9,fontSize:11,fontWeight:600,color:c("--ink-2")}}>+{items.length-max}</div>}
+  </div>);
+};
+const Divider=()=>(<div style={{height:1,background:c("--line-soft"),margin:"72px 0"}}/>);
+const SecHead=({children,st={}})=>(<h2 className="head" style={{fontSize:24,color:c("--ink"),lineHeight:1.25,...st}}>{children}</h2>);
+const badgePill=(b)=>(<span style={{fontSize:12.5,fontWeight:600,padding:"5px 12px",borderRadius:999,whiteSpace:"nowrap",...badgeStyle(b)}}>{b}</span>);
+
+/* segmented proficiency bar */
+const LEVELS={Developing:40,Proficient:62,Advanced:80,Expert:92,Elite:100};
+const SegBar=({pct,segments=5})=>{
+  const per=100/segments;
+  return (<div style={{display:"flex",gap:7}}>
+    {Array.from({length:segments}).map((_,i)=>{const fill=Math.max(0,Math.min(per,pct-i*per)); const w=(fill/per)*100;
+      return (<div key={i} style={{flex:1,height:6,borderRadius:60,background:"rgba(31,29,30,.09)",overflow:"hidden"}}><div style={{width:w+"%",height:"100%",borderRadius:60,background:c("--ink")}}/></div>);})}
+  </div>);
+};
+const DashBar=({pct,n=5})=>{
+  const filled=Math.round((pct/100)*n);
+  return (<div style={{display:"flex",gap:8}}>{Array.from({length:n}).map((_,i)=><div key={i} style={{flex:1,height:4,borderRadius:2,background:i<filled?c("--ink"):"rgba(31,29,30,.10)"}}/>)}</div>);
+};
+const SkillItem=({name,level})=>(
+  <div>
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:11}}>
+      <span style={{fontSize:15.5,color:c("--ink")}}>{name}</span>
+      <span style={{fontSize:13.5,fontWeight:500,color:(level==="Expert"||level==="Elite")?c("--ink"):c("--ink-2")}}>{level}</span>
+    </div>
+    <SegBar pct={LEVELS[level]}/>
+  </div>
+);
+const SKILLGROUPS=[
+  {cat:"Analysis & modelling", items:[["Data analysis","Expert"],["Metric definition","Expert"],["Spreadsheet modelling","Advanced"],["Opportunity sizing","Advanced"],["Financial modelling","Proficient"],["Sensitivity analysis","Advanced"]]},
+  {cat:"Problem solving", items:[["Root-cause analysis","Expert"],["Problem framing","Advanced"],["Segmentation","Advanced"],["Causal inference","Developing"]]},
+  {cat:"Communication", items:[["Written","Expert"],["Presentations","Advanced"],["Verbal","Advanced"],["Data storytelling","Advanced"]]},
+  {cat:"Execution", items:[["Experiment design","Advanced"],["Stakeholder management","Proficient"],["SQL at scale","Developing"]]},
+];
+const TOOLLEVELS=[["Google Sheets","Expert"],["Claude","Advanced"],["Google Docs","Advanced"],["Amplitude","Proficient"],["Looker Studio","Proficient"],["Figma","Developing"]];
+/* real tool usage: which projects each tool appears in (from scenario data) */
+const TOOL_USAGE=(()=>{
+  const m={};
+  DATA.scenarios.forEach(s=>{(s.performanceReview?.toolsUsed||[]).forEach(t=>{
+    const u=m[t.name]=m[t.name]||{name:t.name,logo:tlogo(t),projects:[]};
+    u.projects.push({company:s.company, short:(SCORE[s.id]||{}).short||s.title, logo:clogo(s.company,s.companyLogo)});
+  });});
+  return Object.values(m).sort((a,b)=>b.projects.length-a.projects.length);
+})();
+const SKILL_COUNT=SKILLS.length, TOOL_COUNT=TOOL_USAGE.length;
+
+/* Flat, plain button — solid ink or outline. No gradients, no shadows. */
+const TButton=({children,variant="dark",style={},...p})=>{
+  const solid=variant==="dark"||variant==="green";
+  const bg=variant==="green"?c("--green"):variant==="dark"?c("--ink"):"transparent";
+  const col=solid?"#fff":c("--ink");
+  const border=solid?"1px solid transparent":`1px solid ${c("--line")}`;
+  const down=e=>{e.currentTarget.style.transform="translateY(1px)";};
+  const up=e=>{e.currentTarget.style.transform="";};
+  const enter=e=>{ if(solid) e.currentTarget.style.opacity=".88"; else e.currentTarget.style.background=c("--sunken"); };
+  const leave=e=>{ e.currentTarget.style.transform=""; if(solid) e.currentTarget.style.opacity="1"; else e.currentTarget.style.background="transparent"; };
+  return <button {...p} onMouseDown={down} onMouseUp={up} onMouseEnter={enter} onMouseLeave={leave} style={{border,borderRadius:999,cursor:"pointer",background:bg,color:col,fontWeight:600,letterSpacing:"-0.01em",transition:"transform 120ms var(--ease-out),background 140ms ease,opacity 140ms ease",...style}}>{children}</button>;
+};
+
+/* download-able resource row */
+const ResourceRow=({kind,label,meta,onClick})=>(
+  <div className="lift" onClick={onClick} style={{display:"flex",alignItems:"center",gap:11,padding:"10px 12px",borderRadius:12,border:`1px solid ${c("--line-soft")}`,cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+    <div style={{width:30,height:30,borderRadius:9,background:c("--sunken"),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>{kind==="video"?<IcPlay s={12} f={c("--ink")}/>:<IcDoc s={15} col={c("--ink-2")}/>}</div>
+    <div style={{flex:1,minWidth:0}}><div style={{fontSize:13.5,fontWeight:500,color:c("--ink"),whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{label}</div><div style={{fontSize:11,color:c("--ink-3"),marginTop:1}}>{meta}</div></div>
+    <IcDownload s={16} col={c("--ink-3")}/>
+  </div>
+);
+
+/* ═══ PRESENTATION VISUAL ═══ */
+const PresentationVisual=({project,big})=>{
+  const [hov,setHov]=useState(false); const s=SCORE[project.id];
+  const thumb=THUMB[project.company];
+  return (
+    <div onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)} style={{position:"relative",width:"100%",aspectRatio:big?"16/9":"16/10",borderRadius:14,overflow:"hidden",background:thumb?c("--sunken"):"radial-gradient(120% 120% at 50% 12%, #FFFFFF, #EFEFEF)",border:`1px solid ${c("--line-soft")}`}}>
+      {thumb ? (
+        <img src={thumb} alt="" style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover"}}/>
+      ) : (
+        <div style={{position:"absolute",inset:big?"9%":"11%",background:c("--bg"),borderRadius:12,border:`1px solid ${c("--line-soft")}`,padding:big?"26px 30px":"14px 16px",display:"flex",flexDirection:"column"}}>
+          <div style={{display:"flex",alignItems:"center",gap:7}}><Logo src={clogo(project.company,project.companyLogo)} size={big?18:14} rad={4}/><span style={{fontSize:big?13:11,color:c("--ink-2"),fontWeight:500}}>{project.company}</span></div>
+          <div style={{flex:1,display:"flex",flexDirection:"column",justifyContent:"center"}}>
+            <div className="head" style={{fontSize:big?28:16,color:c("--ink"),lineHeight:1.18}}>{s.short}</div>
+            <div style={{width:big?42:26,height:big?3:2,background:c("--ink"),marginTop:big?14:8,borderRadius:2}}/>
+          </div>
+          <span style={{fontFamily:F.mono,fontSize:big?10:8.5,letterSpacing:"0.12em",textTransform:"uppercase",color:c("--ink-3")}}>ZERO · Case Study</span>
+        </div>
+      )}
+      <div style={{position:"absolute",right:big?"5%":"6%",bottom:big?"7%":"8%",width:big?"17%":"26%",aspectRatio:"1",borderRadius:12,background:"#DCDCDC",border:`2px solid ${c("--bg")}`,overflow:"hidden"}}>
+        <img src={PHOTO} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>
+        <div style={{position:"absolute",top:6,left:6,width:7,height:7,borderRadius:4,background:c("--signal"),boxShadow:"0 0 0 2px rgba(255,255,255,.9)"}}/>
+      </div>
+      <div style={{position:"absolute",inset:0,background:"rgba(0,0,0,.26)",opacity:hov?1:0,transition:"opacity .16s",display:"flex",alignItems:"center",justifyContent:"center",pointerEvents:"none"}}>
+        <div style={{width:big?60:40,height:big?60:40,borderRadius:"50%",background:"rgba(255,255,255,.2)",border:"1px solid rgba(255,255,255,.6)",display:"flex",alignItems:"center",justifyContent:"center"}}><IcPlay s={big?22:15} f="#fff"/></div>
+      </div>
+    </div>
+  );
+};
+
+/* ═══ PROJECT CARD ═══ */
+const ProjectCard=({project,onOpen,grid})=>{
+  const s=SCORE[project.id]; const rating=RATING[project.id];
+  const tools=(project.performanceReview?.toolsUsed||[]).map(t=>({name:t.name,logo:tlogo(t)}));
+  const dels=project.deliverables;
+  return (
+    <div className="lift" onClick={()=>onOpen(project,"Presentation")} style={{flex:grid?"1 1 0":"0 0 auto",width:grid?"auto":360,alignSelf:"stretch",display:"flex",flexDirection:"column",scrollSnapAlign:"start",background:c("--paper"),border:`1px solid ${c("--line-soft")}`,borderRadius:c("--r-lg"),boxShadow:c("--sh-card"),overflow:"hidden",cursor:"pointer"}}
+      onMouseEnter={e=>{e.currentTarget.style.boxShadow=c("--sh-hover");e.currentTarget.style.borderColor=c("--line");}} onMouseLeave={e=>{e.currentTarget.style.boxShadow=c("--sh-card");e.currentTarget.style.borderColor=c("--line-soft");}}>
+      <div style={{padding:14}}><PresentationVisual project={project}/></div>
+      <div style={{padding:"2px 22px 20px",display:"flex",flexDirection:"column",flex:1}}>
+        <div style={{display:"inline-flex",alignSelf:"flex-start",alignItems:"center",gap:7,background:c("--sunken"),borderRadius:999,padding:"6px 14px 6px 11px",marginBottom:11}}>
+          <Laurel size={15}/>
+          <span className="head tnum" style={{fontSize:14,color:c("--ink"),lineHeight:1}}>{rating.toFixed(1)}</span>
+        </div>
+        <h3 className="head" style={{fontSize:19,color:c("--ink"),lineHeight:1.24,marginBottom:8}}>{s.short}</h3>
+        <div style={{fontSize:14,color:c("--ink-2"),lineHeight:1.55,marginBottom:16,display:"-webkit-box",WebkitLineClamp:3,WebkitBoxOrient:"vertical",overflow:"hidden"}}>{s.desc||project.brief}</div>
+        <div style={{height:1,background:c("--line-soft"),marginBottom:14}}/>
+        <div style={{display:"flex",flexDirection:"column",gap:8}}>
+          <ResourceRow kind="video" label="Video walkthrough" meta="MP4 · 4:12" onClick={e=>{e.stopPropagation();onOpen(project,"Presentation");}}/>
+          {dels.slice(0,1).map((dd,i)=><ResourceRow key={i} kind="doc" label={dd.title} meta="PDF document" onClick={e=>{e.stopPropagation();onOpen(project,"Deliverables");}}/>)}
+          {dels.length>1 && <div className="lift" onClick={e=>{e.stopPropagation();onOpen(project,"Deliverables");}} style={{display:"flex",alignItems:"center",gap:8,padding:"7px 12px",fontSize:13,fontWeight:600,color:c("--ink-2"),cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.color=c("--ink")} onMouseLeave={e=>e.currentTarget.style.color=c("--ink-2")}>+ {dels.length-1} more file{dels.length-1>1?"s":""} <IcArrowR s={13} col={c("--ink-3")}/></div>}
+        </div>
+        <div style={{marginTop:"auto",paddingTop:18}}>
+          <div style={{fontFamily:F.mono,fontSize:10,letterSpacing:"0.1em",textTransform:"uppercase",color:c("--ink-3"),marginBottom:10}}>Tools</div>
+          <LogoStack items={tools} size={26} max={6}/>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ═══ MODAL ═══ */
+const ProjectModal=({project,initialTab,onClose})=>{
+  const [tab,setTab]=useState(initialTab||"Presentation");
+  const s=SCORE[project.id]; const pr=project.performanceReview||{};
+  useEffect(()=>{ const h=e=>e.key==="Escape"&&onClose(); window.addEventListener("keydown",h); return ()=>window.removeEventListener("keydown",h); },[]);
+  const tabs=["Presentation","Deliverables","Review"];
+  return (
+    <div onClick={onClose} style={{position:"fixed",inset:0,zIndex:9999,background:"rgba(0,0,0,.42)",display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
+      <div onClick={e=>e.stopPropagation()} className="rise" style={{position:"relative",width:"min(92vw,860px)",maxHeight:"88vh",background:c("--bg"),borderRadius:28,boxShadow:c("--sh-modal"),display:"flex",flexDirection:"column",overflow:"hidden"}}>
+        <button aria-label="Close" onClick={onClose} className="lift" style={{position:"absolute",top:20,right:20,width:34,height:34,borderRadius:"50%",border:`1px solid ${c("--line")}`,background:c("--bg"),display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",zIndex:5}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background=c("--bg")}><IcX s={15} col={c("--ink")}/></button>
+        <div style={{padding:"30px 34px 0"}}>
+          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}><Logo src={clogo(project.company,project.companyLogo)} size={18} rad={5}/><span style={{fontSize:13,color:c("--ink-2"),fontWeight:500}}>{project.company}</span></div>
+          <h2 className="head" style={{fontSize:26,color:c("--ink"),lineHeight:1.2,paddingRight:40}}>{project.title}</h2>
+          <div style={{display:"flex",alignItems:"center",gap:8,marginTop:12}}>
+            <span style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:13,fontWeight:600,color:c("--ink"),background:c("--sunken"),borderRadius:999,padding:"6px 13px"}}><IcStar s={13} f="#1F1D1E"/><span className="tnum">{RATING[project.id].toFixed(1)}</span></span>
+            <span style={{fontSize:12.5,color:c("--ink-2"),border:`1px solid ${c("--line-soft")}`,borderRadius:999,padding:"6px 12px"}}>{s.band}</span>
+            {s.standout && <span style={{fontSize:12.5,fontWeight:600,color:c("--signal"),background:c("--signal-soft"),borderRadius:999,padding:"6px 12px"}}>Standout</span>}
+          </div>
+          <div style={{display:"flex",gap:26,marginTop:20,borderBottom:`1px solid ${c("--line-soft")}`}}>
+            {tabs.map(t=>(<button key={t} onClick={()=>setTab(t)} style={{fontFamily:F.body,fontSize:14,fontWeight:500,color:tab===t?c("--ink"):c("--ink-3"),background:"none",border:"none",borderBottom:tab===t?`2px solid ${c("--ink")}`:"2px solid transparent",padding:"0 0 14px",marginBottom:-1,cursor:"pointer"}}>{t}</button>))}
+          </div>
+        </div>
+        <div className="noscroll" style={{overflow:"auto",padding:"26px 34px 36px"}}>
+          {tab==="Presentation" && (<div><PresentationVisual project={project} big/><div style={{fontSize:16,color:c("--ink-2"),lineHeight:1.65,marginTop:20}}>{project.brief}</div></div>)}
+          {tab==="Deliverables" && (<div style={{display:"flex",flexDirection:"column",gap:10}}>{project.deliverables.map((d,i)=>(<div key={i} className="lift" style={{display:"flex",alignItems:"center",gap:14,minHeight:60,padding:"14px 18px",border:`1px solid ${c("--line-soft")}`,borderRadius:16,cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background=c("--bg")}><IcDoc s={18} col={c("--ink-3")}/><div style={{flex:1,fontSize:14.5,fontWeight:500}}>{d.title}</div><span style={{display:"inline-flex",alignItems:"center",gap:5,fontSize:13,color:c("--ink-2")}}>Open <IcUpRight s={13} col={c("--ink-2")}/></span></div>))}</div>)}
+          {tab==="Review" && <ReviewBody pr={pr} s={s}/>}
+        </div>
+      </div>
+    </div>
+  );
+};
+const ReviewBody=({pr,s})=>(
+  <div>
+    <div style={{display:"inline-flex",alignItems:"center",gap:8,padding:"8px 15px",borderRadius:999,background:s.standout?c("--signal-soft"):c("--sunken"),color:s.standout?c("--signal"):c("--ink"),fontSize:13.5,fontWeight:600,marginBottom:24}}>{pr.overallPerformance}</div>
+    <div style={{fontSize:16,color:c("--ink-2"),lineHeight:1.7,marginBottom:28}}>{pr.summary}</div>
+    {(pr.teamFeedback||[]).map((f,i)=>(<div key={i} style={{borderLeft:`2px solid ${c("--ink")}`,paddingLeft:18,marginBottom:20}}><div className="head" style={{fontSize:18,color:c("--ink"),lineHeight:1.5,fontWeight:400}}>{f.feedback}</div><div style={{fontSize:13,color:c("--ink-2"),marginTop:10}}>— {f.name}, {f.role}</div></div>))}
+    {pr.observableCounts?.length>0 && (<div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:12,marginTop:24}}>{pr.observableCounts.map((o,i)=>(<div key={i} style={{padding:"16px 18px",border:`1px solid ${c("--line-soft")}`,borderRadius:16}}><div className="head tnum" style={{fontSize:22,color:c("--ink")}}>{o.value}</div><div style={{fontSize:12.5,color:c("--ink-2"),marginTop:6,lineHeight:1.4}}>{o.label}</div></div>))}</div>)}
+    {pr.toolsUsed?.length>0 && (<div style={{marginTop:26}}><div style={{fontSize:13,fontWeight:600,color:c("--ink"),marginBottom:12}}>Tools used</div><div style={{display:"flex",flexWrap:"wrap",gap:8}}>{pr.toolsUsed.map((t,i)=>(<span key={i} style={{display:"inline-flex",alignItems:"center",gap:7,padding:"8px 13px",border:`1px solid ${c("--line-soft")}`,borderRadius:999,fontSize:13,color:c("--ink")}}><Logo src={tlogo(t)} size={16}/>{t.name}</span>))}</div></div>)}
+  </div>
+);
+
+/* ═══ FIT MARKERS ═══ */
+const MarkGreat=()=>(<div style={{width:22,height:22,borderRadius:"50%",background:c("--signal"),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><IcCheck s={13} col="#fff" sw={2.6}/></div>);
+const MarkMid=()=>(<div style={{width:22,height:22,borderRadius:"50%",border:`2px solid ${c("--mid")}`,flexShrink:0,position:"relative",overflow:"hidden"}}><div style={{position:"absolute",right:0,top:0,bottom:0,width:"50%",background:c("--mid")}}/></div>);
+const MarkDev=()=>(<div style={{width:22,height:22,borderRadius:7,border:`2px dashed ${c("--ghost")}`,flexShrink:0}}/>);
+
+/* ═══ RECRUITER PANEL ═══ */
+const CritSection=({title,count,rows,Marker,muted,onProjects,mid})=>(
+  <div style={{marginTop:24}}>
+    <div style={{display:"flex",alignItems:"baseline",gap:8,marginBottom:12}}><span style={{fontSize:15,fontWeight:600,color:c("--ink")}}>{title}</span><span style={{fontSize:13,color:c("--ink-3")}}>{count}</span></div>
+    <div style={{display:"flex",flexDirection:"column",gap:4}}>
+      {rows.map((r,i)=>{const projs=projFromIds(r.ids); const has=projs.length>0;
+        return (<div key={i} className="lift" onClick={has?()=>onProjects({name:r.label,iconNode:<Marker/>,sub:(mid?"Related in ":"Demonstrated in ")+projs.length+" project"+(projs.length>1?"s":""),projects:projs}):undefined} style={{display:"flex",alignItems:"center",gap:13,padding:"7px 8px",margin:"0 -8px",borderRadius:10,cursor:has?"pointer":"default"}} onMouseEnter={e=>{if(has)e.currentTarget.style.background=c("--sunken");}} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+          <Marker/>
+          <span style={{fontSize:15,color:muted?c("--ink-3"):c("--ink")}}>{r.label}</span>
+          {has && <div style={{marginLeft:"auto",display:"flex",alignItems:"center",gap:8}}>
+            <div style={{display:"flex"}}>{projs.slice(0,3).map((p,k)=><div key={k} style={{width:22,height:22,borderRadius:"50%",background:c("--paper"),border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",marginLeft:k?-7:0}}><Logo src={p.logo} size={12}/></div>)}</div>
+            <IcArrowR s={14} col={c("--ink-3")}/>
+          </div>}
+        </div>);
+      })}
+    </div>
+  </div>
+);
+const useCountUp=(target,dur=900)=>{
+  const [n,setN]=useState(target);
+  useEffect(()=>{ let raf,t0=null,started=false;
+    const step=(t)=>{ if(t0==null){t0=t; started=true; setN(0);} const p=Math.min(1,(t-t0)/dur); setN(Math.round(target*(1-Math.pow(1-p,3)))); if(p<1) raf=requestAnimationFrame(step); };
+    raf=requestAnimationFrame(step);
+    const to=setTimeout(()=>{ if(!started||true) setN(target); }, dur+800);
+    return ()=>{ cancelAnimationFrame(raf); clearTimeout(to); };
+  },[target]);
+  return n;
+};
+const RecruiterPanel=({d,onProjects})=>{
+  const [short,setShort]=useState(false);
+  const [elig,setElig]=useState(false);
+  const matchN=useCountUp(MATCH);
+  return (
+  <div className="rise" style={{background:c("--bg"),border:`1px solid ${c("--line")}`,borderRadius:c("--r-lg"),boxShadow:"0 1px 2px rgba(0,0,0,.04), 0 16px 44px rgba(0,0,0,.07)",padding:"30px 28px 28px"}}>
+    <div style={{display:"flex",alignItems:"center",gap:12}}>
+      <div style={{width:42,height:42,borderRadius:12,border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Logo src={d.zerosAssessment.assessedFor.companyLogo} size={23}/></div>
+      <div><div style={{fontSize:16.5,fontWeight:600,color:c("--ink")}}>Business Analyst</div><div style={{fontSize:13.5,color:c("--ink-2")}}>Strategy & Operations · Ramp</div></div>
+    </div>
+    <div style={{display:"flex",alignItems:"baseline",gap:11,marginTop:26}}>
+      <span className="head tnum" style={{fontSize:48,color:c("--ink"),letterSpacing:"-0.03em"}}>{matchN}%</span>
+      <span style={{fontSize:15,color:c("--ink-2")}}>match · strong fit</span>
+    </div>
+    <div style={{position:"relative",display:"inline-block",marginTop:14}} onMouseEnter={()=>setElig(true)} onMouseLeave={()=>setElig(false)}>
+      <div style={{display:"inline-flex",alignItems:"center",gap:8,padding:"9px 15px",borderRadius:999,background:c("--signal-soft"),color:c("--signal"),fontSize:13.5,fontWeight:600,cursor:"default"}}><IcCheck s={14} col={c("--signal")} sw={2.6}/>Eligible · {ELIGIBLE.length} / {ELIGIBLE.length}</div>
+      {elig && <div style={{position:"absolute",top:"calc(100% + 8px)",left:0,zIndex:30,width:248,background:c("--paper"),border:`1px solid ${c("--line")}`,borderRadius:16,boxShadow:"0 10px 30px rgba(0,0,0,.12)",padding:"14px 16px",animation:"tipIn .16s ease both"}}>
+        <div style={{fontFamily:F.mono,fontSize:10,letterSpacing:"0.1em",textTransform:"uppercase",color:c("--ink-3"),marginBottom:10}}>Eligibility · {ELIGIBLE.length}/{ELIGIBLE.length}</div>
+        {ELIGIBLE.map((e,i)=>(<div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"6px 0"}}><span style={{width:18,height:18,borderRadius:9,background:c("--signal"),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><IcCheck s={11} col="#fff" sw={2.6}/></span><span style={{fontSize:13.5,color:c("--ink")}}>{e}</span></div>))}
+      </div>}
+    </div>
+    <div style={{height:1,background:c("--line-soft"),margin:"24px 0 0"}}/>
+    <CritSection title="Great alignment" count={CRIT.great.length} rows={CRIT.great} Marker={MarkGreat} onProjects={onProjects}/>
+    <CritSection title="Mid alignment" count={CRIT.mid.length} rows={CRIT.mid} Marker={MarkMid} onProjects={onProjects} mid/>
+    <CritSection title="Developing" count={CRIT.dev.length} rows={CRIT.dev} Marker={MarkDev} muted onProjects={onProjects}/>
+    <div style={{height:1,background:c("--line-soft"),margin:"24px 0 22px"}}/>
+    <TButton variant="dark" style={{width:"100%",height:50,fontSize:14.5}}>Schedule interview</TButton>
+    <TButton variant={short?"green":"white"} onClick={()=>setShort(!short)} style={{width:"100%",height:48,marginTop:10,fontSize:14.5,display:"inline-flex",alignItems:"center",justifyContent:"center",gap:9}}>
+      <span style={{position:"relative",display:"inline-flex",alignItems:"center",justifyContent:"center"}}>
+        {short && <span key={"b"} style={{position:"absolute",top:"50%",left:"50%",width:18,height:18,borderRadius:"50%",border:`2px solid ${c("--signal")}`,animation:"ringBurst .5s ease-out both",pointerEvents:"none"}}/>}
+        <IcHeart s={16} col={short?"#fff":c("--ink")} f={short?"#fff":"none"} st={{animation:short?"heartPop .42s ease both":"none"}}/>
+      </span>
+      {short?"Shortlisted":"Shortlist"}
+    </TButton>
+    <div style={{textAlign:"center",fontSize:13,color:c("--ink-3"),marginTop:14}}>Typically responds within a day</div>
+  </div>
+  );
+};
+
+/* ═══ STUDENT PANEL ═══ */
+const StudentPanel=({d})=>{
+  const pct=Math.round(OVERALL*10);
+  const coachImg=(sz)=>(<span style={{width:sz,height:sz,borderRadius:"50%",overflow:"hidden",flexShrink:0,background:c("--sunken"),display:"block"}}><img src={COACH_PHOTO} onError={e=>{e.target.onerror=null;e.target.src="images/profiles/aiden-park.png";}} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/></span>);
+  const working=["You put a number on the problem before proposing a fix","You find the one real driver, not the surface reason","You size the prize in dollars, not vibes"];
+  const add=[
+    {ic:<IcBolt s={19} f={c("--ink")}/>,t:"An AI-built workflow",s:"Ship one project where an agent or LLM does the heavy lifting."},
+    {ic:skillIcon("SQL at scale",19),t:"SQL",s:"Pull and shape the data yourself instead of asking for an export."},
+    {ic:skillIcon("Data Analysis",19),t:"A live dashboard",s:"Turn one analysis into a Looker or Tableau view people can use."},
+  ];
+  const steps=[["Take a brief with nothing handed to you","Define the question first, before you open a spreadsheet."],["Read one messy experiment","Pick one with more than two variants and a result that isn't obvious."],["Do the data pull yourself","Write the SQL instead of asking for an export."]];
+  const Head=({children})=>(<div style={{display:"flex",gap:10,alignItems:"center",marginBottom:16}}>{coachImg(26)}<span style={{fontSize:15,fontWeight:600,color:c("--ink")}}>{children}</span></div>);
+  return (
+    <div className="rise" style={{background:c("--bg"),border:`1px solid ${c("--line")}`,borderRadius:c("--r-lg"),boxShadow:"0 1px 2px rgba(0,0,0,.04), 0 16px 44px rgba(0,0,0,.07)",padding:"30px 28px 28px"}}>
+      <div style={{display:"flex",alignItems:"center",gap:12}}>
+        {coachImg(44)}
+        <div><div style={{fontSize:16.5,fontWeight:600,color:c("--ink")}}>Your ZERO coach</div><div style={{fontSize:13.5,color:c("--ink-2")}}>On your Business Analyst portfolio</div></div>
+      </div>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:14,margin:"24px 0 6px",color:c("--ink")}}>
+        <Laurel/>
+        <div style={{textAlign:"center"}}><div className="head tnum" style={{fontSize:36,color:c("--ink"),lineHeight:1}}>{OVERALL.toFixed(1)}</div><div style={{fontSize:12.5,color:c("--ink-2"),marginTop:4}}>Level {LEVEL} · {TIER}</div></div>
+        <Laurel flip/>
+      </div>
+      <div style={{marginTop:16}}>
+        <div style={{height:8,borderRadius:60,background:"rgba(31,29,30,.08)",overflow:"hidden"}}><div style={{width:pct+"%",height:"100%",background:c("--signal"),borderRadius:60}}/></div>
+        <div style={{display:"flex",justifyContent:"space-between",marginTop:8,fontSize:12.5,color:c("--ink-3")}}><span>Level {LEVEL} · {TIER}</span><span>Next: Proficient</span></div>
+      </div>
+      <div style={{fontSize:14.5,color:c("--ink-2"),lineHeight:1.7,marginTop:18}}>You're at 8.7, and your data work is genuinely strong. The one thing standing between you and Proficient is open-ended work — briefs with no data to start from.</div>
+      <div style={{marginTop:18,padding:"16px 18px",borderRadius:16,background:c("--signal-soft")}}>
+        <div style={{fontFamily:F.mono,fontSize:10.5,letterSpacing:"0.08em",textTransform:"uppercase",color:c("--signal"),marginBottom:7}}>Start here</div>
+        <div style={{fontSize:14.5,color:c("--ink"),lineHeight:1.6}}>Get comfortable with <b>open-ended briefs</b>. It's the single biggest lever you have right now.</div>
+      </div>
+      <div style={{height:1,background:c("--line-soft"),margin:"22px 0"}}/>
+      <Head>What's working</Head>
+      <div style={{display:"flex",flexDirection:"column",gap:12}}>{working.map((n,i)=>(<div key={i} style={{display:"flex",alignItems:"flex-start",gap:12}}><span style={{marginTop:1,flexShrink:0}}><MarkGreat/></span><span style={{fontSize:14.5,color:c("--ink"),lineHeight:1.5}}>{n}</span></div>))}</div>
+      <div style={{height:1,background:c("--line-soft"),margin:"22px 0"}}/>
+      <Head>Add these to stand out</Head>
+      <div style={{display:"flex",flexDirection:"column",gap:16}}>{add.map((a,i)=>(<div key={i} style={{display:"flex",gap:13,alignItems:"flex-start"}}><span style={{width:36,height:36,borderRadius:11,background:c("--sunken"),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>{a.ic}</span><div><div style={{fontSize:14.5,fontWeight:600,color:c("--ink")}}>{a.t}</div><div style={{fontSize:13,color:c("--ink-2"),marginTop:2,lineHeight:1.55}}>{a.s}</div></div></div>))}</div>
+      <div style={{height:1,background:c("--line-soft"),margin:"22px 0"}}/>
+      <Head>To reach Proficient</Head>
+      <div style={{display:"flex",flexDirection:"column",gap:16}}>{steps.map(([t,s],i)=>(<div key={i} style={{display:"flex",gap:13,alignItems:"flex-start"}}><span style={{width:24,height:24,borderRadius:"50%",background:c("--ink"),color:"#fff",fontFamily:F.mono,fontSize:12,fontWeight:600,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>{i+1}</span><div><div style={{fontSize:14.5,fontWeight:600,color:c("--ink")}}>{t}</div><div style={{fontSize:13,color:c("--ink-2"),marginTop:2,lineHeight:1.55}}>{s}</div></div></div>))}</div>
+      <TButton variant="dark" style={{width:"100%",height:50,marginTop:26,fontSize:14.5,display:"inline-flex",alignItems:"center",justifyContent:"center",gap:8}}><IcBolt s={16} f="#fff"/>Continue training</TButton>
+    </div>
+  );
+};
+
+/* ═══ ASK-COACH CHAT ═══ */
+const CoachChat=({d})=>{
+  const [open,setOpen]=useState(false);
+  const [input,setInput]=useState("");
+  const first=d.candidate.name.split(" ")[0];
+  const QA=[
+    {q:"How does he perform?", a:`Strong analyst. He sizes the problem in dollars before proposing a fix, and backs every call with data. Give him a framed question and he lands a clean recommendation.`},
+    {q:"Where should I probe?", a:`Push him on open-ended briefs with no dataset. He's excellent with data in hand, so I'd test how he frames a problem when there's no spreadsheet to start from.`},
+    {q:"Would you hire him?", a:`For a defined analyst seat, yes. His diagnostic and modelling work is reliable. I'd pair him with a senior on fully ambiguous, strategy-from-scratch work for now.`},
+  ];
+  const reply=(text)=>{
+    const t=text.toLowerCase();
+    if(/strength|best|good at|standout/.test(t)) return `His standout is turning messy data into one clear, defensible call. Data analysis and metric definition are both at an expert level.`;
+    if(/weak|gap|improv|develop|worst/.test(t)) return `The gap is open-ended strategy with no dataset, plus SQL at scale. The data-driven work is solid; it's the blank-brief work that's still developing.`;
+    if(/tool|excel|sheet|stack/.test(t)) return `He lives in Google Sheets and pairs it with Claude for synthesis. He's comfortable in Amplitude and Docs too.`;
+    if(/experience|intern|work|job/.test(t)) return `He interned in data & analytics at Wealthsimple and led a case team to two regional finals. Real reps, not just coursework.`;
+    if(/hire|fit|role|recommend/.test(t)) return `For a defined analyst seat, yes. Reliable diagnostics and modelling. I'd pair him with a senior on fully ambiguous mandates.`;
+    return `Good question. Across his 7 scenarios he's a data-first analyst who quantifies before he recommends. Ask me about his strengths, gaps, or fit for the role.`;
+  };
+  const [msgs,setMsgs]=useState([{r:"coach",t:`Hey, I'm the ZERO coach. I watched all ${d.scenarios.length} of his scenarios. What do you want to know?`}]);
+  const scRef=useRef(null);
+  useEffect(()=>{ if(scRef.current) scRef.current.scrollTop=scRef.current.scrollHeight; },[msgs,open]);
+  const push=(u,a)=>setMsgs(m=>[...m,{r:"user",t:u},{r:"coach",t:a}]);
+  const send=()=>{ const v=input.trim(); if(!v) return; push(v,reply(v)); setInput(""); };
+  return (<>
+    {!open && <button onClick={()=>setOpen(true)} className="lift" style={{position:"fixed",right:28,bottom:28,zIndex:400,display:"inline-flex",alignItems:"center",gap:11,padding:"9px 20px 9px 9px",borderRadius:999,border:"none",background:c("--ink"),color:"#fff",cursor:"pointer",boxShadow:"none"}} onMouseEnter={e=>e.currentTarget.style.transform="translateY(-2px)"} onMouseLeave={e=>e.currentTarget.style.transform="none"}>
+      <span style={{width:36,height:36,borderRadius:"50%",overflow:"hidden",background:"#fff"}}><img src={COACH_PHOTO} onError={e=>{e.target.onerror=null;e.target.src="images/profiles/aiden-park.png";}} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/></span>
+      <span style={{fontSize:14,fontWeight:600}}>Ask his coach</span>
+    </button>}
+    {open && <div style={{position:"fixed",right:28,bottom:28,zIndex:400,width:404,maxWidth:"calc(100vw - 40px)",height:560,maxHeight:"calc(100vh - 56px)",background:"#1B1B1D",borderRadius:c("--r-lg"),border:"1px solid rgba(255,255,255,.08)",display:"flex",flexDirection:"column",overflow:"hidden",animation:"riseUp .3s var(--ease-out) both"}}>
+      <div style={{display:"flex",alignItems:"center",gap:12,padding:"18px 18px 16px",borderBottom:"1px solid rgba(255,255,255,.08)"}}>
+        <span style={{width:40,height:40,borderRadius:"50%",overflow:"hidden",flexShrink:0,background:"#2a2a2c"}}><img src={COACH_PHOTO} onError={e=>{e.target.onerror=null;e.target.src="images/profiles/aiden-park.png";}} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/></span>
+        <div style={{flex:1}}><div style={{fontSize:15,fontWeight:600,color:"#fff"}}>ZERO Coach</div><div style={{fontSize:12.5,color:"rgba(255,255,255,.55)"}}>{first}'s performance · live</div></div>
+        <button aria-label="Close" onClick={()=>setOpen(false)} className="lift" style={{width:32,height:32,borderRadius:"50%",border:"1px solid rgba(255,255,255,.14)",background:"transparent",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.background="rgba(255,255,255,.08)"} onMouseLeave={e=>e.currentTarget.style.background="transparent"}><IcX s={14} col="#fff"/></button>
+      </div>
+      <div ref={scRef} className="noscroll" style={{flex:1,overflow:"auto",padding:"20px 18px",display:"flex",flexDirection:"column",gap:12}}>
+        {msgs.map((m,i)=>(<div key={i} style={{alignSelf:m.r==="user"?"flex-end":"flex-start",maxWidth:"84%",padding:"11px 15px",borderRadius:m.r==="user"?"18px 18px 5px 18px":"18px 18px 18px 5px",background:m.r==="user"?c("--green"):"rgba(255,255,255,.07)",color:"#fff",fontSize:14,lineHeight:1.55}}>{m.t}</div>))}
+      </div>
+      <div style={{padding:"12px 16px 16px",borderTop:"1px solid rgba(255,255,255,.08)"}}>
+        {msgs.length<3 && <div style={{display:"flex",flexWrap:"wrap",gap:7,marginBottom:12}}>
+          {QA.map((item,i)=>(<button key={i} onClick={()=>push(item.q,item.a)} className="lift" style={{padding:"7px 13px",borderRadius:999,border:"1px solid rgba(255,255,255,.16)",background:"transparent",fontSize:12.5,fontWeight:500,color:"rgba(255,255,255,.85)",cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.background="rgba(255,255,255,.08)"} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>{item.q}</button>))}
+        </div>}
+        <div style={{display:"flex",alignItems:"center",gap:8,background:"rgba(255,255,255,.06)",border:"1px solid rgba(255,255,255,.12)",borderRadius:999,padding:"5px 5px 5px 16px"}}>
+          <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")send();}} placeholder="Ask about his performance…" style={{flex:1,background:"transparent",border:"none",outline:"none",color:"#fff",fontSize:14,fontFamily:F.body}}/>
+          <button onClick={send} aria-label="Send" style={{width:34,height:34,borderRadius:"50%",border:"none",background:input.trim()?c("--green"):"rgba(255,255,255,.14)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",flexShrink:0,transition:"background .15s"}}><Ic d={["M12 19V5","M5 12l7-7 7 7"]} s={16} col="#fff" sw={2}/></button>
+        </div>
+      </div>
+    </div>}
+  </>);
+};
+
+/* ═══ DEBUG PANEL ═══ */
+const rgbToHex=(rgb)=>{const m=(rgb||"").match(/\d+/g); if(!m) return "#000000"; return "#"+m.slice(0,3).map(x=>(+x).toString(16).padStart(2,"0")).join("");};
+const DebugPanel=({bump})=>{
+  const [open,setOpen]=useState(false);
+  const root=document.documentElement;
+  const cur=(k)=>getComputedStyle(root).getPropertyValue(k).trim();
+  const setVar=(k,v)=>{root.style.setProperty(k,v); bump();};
+  const colors=[["--ink","Ink / text"],["--canvas","Page canvas"],["--paper","Card surface"],["--green","Brand green"],["--forest","Forest"],["--signal","Signal"]];
+  const nums=[["--r","Radius base",0,44],["--r-lg","Radius large",0,56],["--content-w","Content width",1000,1680]];
+  const Row=({children,label})=>(<div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,padding:"7px 0"}}><span style={{fontSize:12.5,color:c("--ink-2")}}>{label}</span>{children}</div>);
+  return (<>
+    {!open && <button onClick={()=>setOpen(true)} title="Design debug" aria-label="Design debug" className="lift" style={{position:"fixed",left:20,bottom:20,zIndex:400,width:42,height:42,borderRadius:13,border:`1px solid ${c("--line")}`,background:c("--paper"),display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",boxShadow:c("--sh-card")}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background=c("--paper")}><IcGear s={19} col={c("--ink-2")}/></button>}
+    {open && <div className="noscroll" style={{position:"fixed",left:20,bottom:20,zIndex:400,width:288,maxHeight:"calc(100vh - 40px)",overflow:"auto",background:c("--paper"),border:`1px solid ${c("--line")}`,borderRadius:20,boxShadow:c("--sh-modal"),padding:"16px 18px"}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:14}}>
+        <span style={{fontFamily:F.mono,fontSize:11,letterSpacing:"0.1em",textTransform:"uppercase",color:c("--ink-3")}}>Design debug</span>
+        <button aria-label="Close" onClick={()=>setOpen(false)} style={{background:"none",border:"none",cursor:"pointer",padding:2}}><IcX s={15} col={c("--ink-2")}/></button>
+      </div>
+      <div style={{fontSize:12,fontWeight:600,color:c("--ink"),marginBottom:4}}>Colors</div>
+      {colors.map(([k,l])=>(<Row key={k} label={l}><input type="color" defaultValue={rgbToHex(cur(k))} onInput={e=>setVar(k,e.target.value)} style={{width:34,height:24,padding:0,border:`1px solid ${c("--line")}`,borderRadius:6,background:"none",cursor:"pointer"}}/></Row>))}
+      <div style={{fontSize:12,fontWeight:600,color:c("--ink"),margin:"14px 0 4px"}}>Spacing & radius</div>
+      {nums.map(([k,l,mn,mx])=>{const v=parseInt(cur(k))||0; return (<Row key={k} label={`${l} · ${v}px`}><input type="range" min={mn} max={mx} defaultValue={v} onInput={e=>setVar(k,e.target.value+"px")} style={{width:130}}/></Row>);})}
+      <button onClick={()=>{[...colors,...nums].forEach(([k])=>root.style.removeProperty(k)); bump();}} className="lift" style={{width:"100%",marginTop:14,padding:"9px 0",borderRadius:10,border:`1px solid ${c("--line")}`,background:c("--paper"),fontSize:13,fontWeight:600,color:c("--ink"),cursor:"pointer"}}>Reset</button>
+    </div>}
+  </>);
+};
+
+/* ═══ TOOL-USAGE POPUP ═══ */
+const ToolProjectsPopup=({tool,onClose,onOpen})=>{
+  useEffect(()=>{ const h=e=>e.key==="Escape"&&onClose(); window.addEventListener("keydown",h); return ()=>window.removeEventListener("keydown",h); },[]);
+  if(!tool) return null;
+  return (
+    <div onClick={onClose} style={{position:"fixed",inset:0,zIndex:9998,background:"rgba(0,0,0,.42)",display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
+      <div onClick={e=>e.stopPropagation()} className="rise" style={{width:"min(92vw,500px)",maxHeight:"80vh",background:c("--paper"),borderRadius:c("--r-lg"),border:`1px solid ${c("--line-soft")}`,overflow:"hidden",display:"flex",flexDirection:"column"}}>
+        <div style={{display:"flex",alignItems:"center",gap:14,padding:"22px 24px",borderBottom:`1px solid ${c("--line-soft")}`}}>
+          <div style={{width:44,height:44,borderRadius:12,border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>{tool.iconNode||<Logo src={tool.logo} size={24}/>}</div>
+          <div style={{flex:1}}><div style={{fontSize:17,fontWeight:600,color:c("--ink")}}>{tool.name}</div><div style={{fontSize:13,color:c("--ink-2"),marginTop:2}}>{tool.sub||`Used in ${tool.projects.length} project${tool.projects.length>1?"s":""}`}</div></div>
+          <button aria-label="Close" onClick={onClose} className="lift" style={{width:32,height:32,borderRadius:"50%",border:`1px solid ${c("--line-soft")}`,background:c("--paper"),display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><IcX s={14} col={c("--ink")}/></button>
+        </div>
+        <div className="noscroll" style={{overflow:"auto",padding:"10px 14px 16px"}}>
+          {tool.projects.map((p,i)=>(<div key={i} className="lift" onClick={()=>{const proj=DATA.scenarios.find(s=>s.company===p.company&&(SCORE[s.id]||{}).short===p.short); if(proj&&onOpen){onClose();onOpen(proj,"Review");}}} style={{display:"flex",alignItems:"center",gap:14,padding:"13px 12px",borderRadius:12,cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+            <div style={{width:36,height:36,borderRadius:10,border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Logo src={p.logo} size={19}/></div>
+            <div style={{flex:1}}><div style={{fontSize:14.5,fontWeight:500,color:c("--ink")}}>{p.short}</div><div style={{fontSize:12.5,color:c("--ink-3"),marginTop:1}}>{p.company}</div></div>
+            <IcArrowR s={15} col={c("--ink-3")}/>
+          </div>))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ═══ COMPACT LIST ROW ═══ */
+const ListRow=({project,onOpen})=>{
+  const s=SCORE[project.id]; const rating=RATING[project.id];
+  const tools=(project.performanceReview?.toolsUsed||[]).map(t=>({name:t.name,logo:tlogo(t)}));
+  return (
+    <div className="lift" onClick={()=>onOpen(project,"Presentation")} style={{display:"flex",gap:22,padding:16,border:`1px solid ${c("--line-soft")}`,borderRadius:20,cursor:"pointer",background:c("--paper")}} onMouseEnter={e=>e.currentTarget.style.borderColor=c("--line")} onMouseLeave={e=>e.currentTarget.style.borderColor=c("--line-soft")}>
+      <div style={{width:220,flexShrink:0}}><PresentationVisual project={project}/></div>
+      <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",justifyContent:"center",gap:10,paddingRight:8}}>
+        <div style={{display:"flex",alignItems:"center",gap:10}}>
+          <span style={{display:"inline-flex",alignItems:"center",gap:6,background:c("--sunken"),borderRadius:999,padding:"5px 11px",fontSize:12.5}}><IcStar s={11} f="#1F1D1E"/><span className="head tnum" style={{color:c("--ink")}}>{rating.toFixed(1)}</span></span>
+        </div>
+        <h3 className="head" style={{fontSize:19,color:c("--ink"),lineHeight:1.25}}>{s.short}</h3>
+        <div style={{fontSize:14,color:c("--ink-2"),lineHeight:1.5,display:"-webkit-box",WebkitLineClamp:3,WebkitBoxOrient:"vertical",overflow:"hidden"}}>{s.desc||project.brief}</div>
+        <div style={{display:"flex",alignItems:"center",gap:16,marginTop:2}}>
+          <span style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:13,color:c("--ink-2")}}><IcPlay s={12} f={c("--ink-2")}/>4:12</span>
+          <span style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:13,color:c("--ink-2")}}><IcDoc s={13} col={c("--ink-2")}/>{project.deliverables.length} files</span>
+          <div style={{marginLeft:"auto"}}><LogoStack items={tools} size={24} max={5}/></div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ═══ ALL-PROJECTS MODAL ═══ */
+const AllProjectsModal=({onClose,onOpen})=>{
+  const [layout,setLayout]=useState("grid");
+  const ordered=ORDER.map(id=>DATA.scenarios.find(s=>s.id===id)).filter(Boolean);
+  useEffect(()=>{ const h=e=>e.key==="Escape"&&onClose(); window.addEventListener("keydown",h); return ()=>window.removeEventListener("keydown",h); },[]);
+  return (
+    <div onClick={onClose} style={{position:"fixed",inset:0,zIndex:9998,background:"rgba(0,0,0,.42)",display:"flex",alignItems:"flex-start",justifyContent:"center",padding:"40px 24px"}}>
+      <div onClick={e=>e.stopPropagation()} className="rise" style={{width:"min(94vw,1120px)",maxHeight:"90vh",background:c("--paper"),borderRadius:c("--r-lg"),border:`1px solid ${c("--line-soft")}`,display:"flex",flexDirection:"column",overflow:"hidden"}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"22px 26px",borderBottom:`1px solid ${c("--line-soft")}`}}>
+          <div style={{display:"flex",alignItems:"baseline",gap:11}}><span className="head" style={{fontSize:24,color:c("--ink")}}>All projects</span><span style={{fontSize:15,color:c("--ink-3")}}>{ordered.length}</span></div>
+          <div style={{display:"flex",alignItems:"center",gap:12}}>
+            <div style={{display:"flex",alignItems:"center",border:`1px solid ${c("--line")}`,borderRadius:999,padding:3,gap:2}}>
+              {[["grid","Grid"],["list","List"]].map(([k,l])=>(<button key={k} onClick={()=>setLayout(k)} style={{padding:"6px 15px",borderRadius:999,border:"none",cursor:"pointer",background:layout===k?c("--ink"):"transparent",color:layout===k?"#fff":c("--ink-3"),fontSize:12.5,fontWeight:600}}>{l}</button>))}
+            </div>
+            <button aria-label="Close" onClick={onClose} className="lift" style={{width:34,height:34,borderRadius:"50%",border:`1px solid ${c("--line")}`,background:c("--paper"),display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><IcX s={15} col={c("--ink")}/></button>
+          </div>
+        </div>
+        <div className="noscroll" style={{overflow:"auto",padding:"26px",background:c("--canvas")}}>
+          {layout==="grid" ? (
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(320px,1fr))",gap:24}}>
+              {ordered.map(p=><ProjectCard key={p.id} project={p} grid onOpen={onOpen}/>)}
+            </div>
+          ) : (
+            <div style={{display:"flex",flexDirection:"column",gap:14}}>
+              {ordered.map(p=><ListRow key={p.id} project={p} onOpen={onOpen}/>)}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ═══ APP ═══ */
+function App(){
+  const d=DATA;
+  const [modal,setModal]=useState(null);
+  const [view,setView]=useState("recruiter");
+  const [showAllSkills,setShowAllSkills]=useState(false);
+  const [allOpen,setAllOpen]=useState(false);
+  const [toolPopup,setToolPopup]=useState(null);
+  const [,setTick]=useState(0); const bump=()=>setTick(t=>t+1);
+  const railRef=useRef(null);
+  const initials=d.candidate.name.split(" ").map(w=>w[0]).join("");
+  const ordered=ORDER.map(id=>d.scenarios.find(s=>s.id===id)).filter(Boolean);
+  const shownSkills=showAllSkills?SKILLS:SKILLS.slice(0,6);
+  const navItems=[{key:"progress",label:"Progress",Ic:IcTrend},{key:"training",label:"Training",Ic:IcBook},{key:"recruitment",label:"Recruitment",Ic:IcUsers,active:true}];
+
+  return (
+    <div style={{minHeight:"100vh",background:c("--canvas")}}>
+      {/* floating view toggle (no top bar / branding) */}
+      <div style={{position:"sticky",top:0,zIndex:100,background:"var(--canvas)"}}>
+        <div style={{maxWidth:c("--content-w"),margin:"0 auto",padding:"16px 48px 8px",display:"flex",justifyContent:"flex-end"}}>
+          <div style={{background:c("--sunken"),borderRadius:999,padding:4,display:"flex",gap:2,border:`1px solid ${c("--line-soft")}`}}>
+            {[["recruiter","Recruiter"],["student","Student"]].map(([k,l])=>(
+              <button key={k} onClick={()=>setView(k)} aria-label={l} className="lift" style={{padding:"7px 17px",borderRadius:999,border:"none",cursor:"pointer",background:view===k?c("--paper"):"transparent",color:view===k?c("--ink"):c("--ink-3"),fontSize:13,fontWeight:600}}>{l}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* CONTENT */}
+      <div style={{maxWidth:c("--content-w"),margin:"0 auto",padding:"12px 48px 120px",display:"flex",gap:72,alignItems:"flex-start"}}>
+          {/* LEFT */}
+          <main className="rise" style={{flex:"1 1 auto",minWidth:0,maxWidth:812}}>
+            {/* HEADER */}
+            <div style={{display:"flex",gap:22,alignItems:"center"}}>
+              <div style={{width:88,height:88,borderRadius:"50%",background:c("--sunken"),display:"flex",alignItems:"center",justifyContent:"center",fontFamily:F.head,fontSize:26,color:c("--ink-2"),flexShrink:0,overflow:"hidden"}}>{PHOTO?<img src={PHOTO} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:initials}</div>
+              <div style={{flex:1,minWidth:0}}>
+                <h1 className="head" style={{fontSize:38,color:c("--ink"),lineHeight:1.05}}>{d.candidate.name}</h1>
+                <div style={{fontSize:15,color:c("--ink-2"),marginTop:7}}>Business Analyst · {d.candidate.location}</div>
+              </div>
+              {/* rating — top-right corner with star */}
+              {view==="recruiter" && <div style={{flexShrink:0,alignSelf:"flex-start",display:"inline-flex",alignItems:"center",gap:13,padding:"10px 20px",borderRadius:999,border:`1px solid ${c("--line")}`}}>
+                <Laurel size={28}/>
+                <span className="head tnum" style={{fontSize:21,color:c("--ink"),lineHeight:1}}>{OVERALL.toFixed(1)}</span>
+                <Laurel flip size={28}/>
+              </div>}
+            </div>
+            {/* ABOUT + intro video */}
+            <div style={{marginTop:24,fontSize:16,color:c("--ink-2"),lineHeight:1.7}}>{d.howTheyWork.intro}</div>
+            <TButton variant="white" style={{marginTop:18,display:"inline-flex",alignItems:"center",gap:12,padding:"9px 9px 9px 18px"}}>
+              <span style={{fontSize:14,fontWeight:600,color:c("--ink")}}>Watch Chloe's intro</span>
+              <span style={{width:30,height:30,borderRadius:"50%",background:c("--ink"),display:"flex",alignItems:"center",justifyContent:"center"}}><IcPlay s={12} f="#fff"/></span>
+            </TButton>
+
+            <Divider/>
+
+            {/* PROJECTS */}
+            <section>
+              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:26}}>
+                <div style={{display:"flex",alignItems:"baseline",gap:12}}><SecHead>Projects</SecHead><span style={{fontSize:16,color:c("--ink-3")}}>{ordered.length}</span></div>
+                <button onClick={()=>setAllOpen(true)} className="lift" style={{display:"inline-flex",alignItems:"center",gap:7,padding:"9px 17px",borderRadius:999,border:`1px solid ${c("--line")}`,background:"transparent",fontSize:14,fontWeight:600,color:c("--ink"),cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>See all <IcArrowR s={15} col={c("--ink")}/></button>
+              </div>
+              <div ref={railRef} className="noscroll" style={{display:"flex",gap:28,overflowX:"auto",scrollSnapType:"x mandatory",padding:"4px 2px 14px",alignItems:"stretch",WebkitMaskImage:"linear-gradient(90deg,#000 0,#000 calc(100% - 64px),transparent 100%)",maskImage:"linear-gradient(90deg,#000 0,#000 calc(100% - 64px),transparent 100%)"}}>
+                {ordered.map(p=><ProjectCard key={p.id} project={p} onOpen={(pr,t)=>setModal({project:pr,tab:t})}/>)}
+              </div>
+              <div style={{display:"flex",justifyContent:"flex-end",gap:12,marginTop:28}}>
+                <button aria-label="Previous" onClick={()=>railRef.current?.scrollBy({left:-388,behavior:"smooth"})} className="lift" style={{width:44,height:44,borderRadius:"50%",border:`1px solid ${c("--line")}`,background:"transparent",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background="transparent"}><IcArrowL s={17} col={c("--ink")}/></button>
+                <button aria-label="Next" onClick={()=>railRef.current?.scrollBy({left:388,behavior:"smooth"})} className="lift" style={{width:44,height:44,borderRadius:"50%",border:`1px solid ${c("--line")}`,background:"transparent",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background="transparent"}><IcArrowR s={17} col={c("--ink")}/></button>
+              </div>
+            </section>
+
+            <Divider/>
+
+            {/* SKILLS — horizontal cards; hover to preview, click for projects */}
+            <section>
+              <div style={{display:"flex",alignItems:"baseline",gap:12,marginBottom:8}}><SecHead>Skills</SecHead><span style={{fontSize:16,color:c("--ink-3")}}>{SKILL_COUNT}</span></div>
+              <div style={{fontSize:14,color:c("--ink-2"),marginBottom:22}}>Tap any skill to see where it was demonstrated.</div>
+              <div className="noscroll" style={{display:"flex",gap:16,overflowX:"auto",padding:"4px 2px 10px",WebkitMaskImage:"linear-gradient(90deg,#000 0,#000 calc(100% - 52px),transparent 100%)",maskImage:"linear-gradient(90deg,#000 0,#000 calc(100% - 52px),transparent 100%)"}}>
+                {SKILLS.map((sk,i)=>{const projs=SKILL_PROJECTS[sk.name]||[]; const has=projs.length>0; return (
+                  <div key={i} className="lift" onClick={has?()=>setToolPopup({name:sk.name,iconNode:skillIcon(sk.name,24),sub:`Shown in ${projs.length} project${projs.length>1?"s":""}`,projects:projs}):undefined} style={{flex:"0 0 auto",width:214,scrollSnapAlign:"start",border:`1px solid ${c("--line-soft")}`,borderRadius:20,background:c("--paper"),padding:"20px 20px 16px",cursor:has?"pointer":"default",display:"flex",flexDirection:"column"}} onMouseEnter={e=>{if(has){e.currentTarget.style.borderColor=c("--line");e.currentTarget.style.transform="translateY(-3px)";}}} onMouseLeave={e=>{e.currentTarget.style.borderColor=c("--line-soft");e.currentTarget.style.transform="none";}}>
+                    <div style={{width:46,height:46,borderRadius:13,background:c("--sunken"),display:"flex",alignItems:"center",justifyContent:"center",marginBottom:16}}>{skillIcon(sk.name,23)}</div>
+                    <div style={{fontSize:15.5,fontWeight:600,color:c("--ink"),lineHeight:1.3,marginBottom:12,minHeight:40}}>{sk.name}</div>
+                    <span style={{alignSelf:"flex-start",fontSize:12.5,fontWeight:600,padding:"5px 12px",borderRadius:999,...badgeStyle(sk.badge)}}>{sk.badge}</span>
+                    <div style={{marginTop:16,paddingTop:14,borderTop:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                      {has ? <><div style={{display:"flex"}}>{projs.slice(0,3).map((p,k)=><div key={k} style={{width:22,height:22,borderRadius:"50%",background:c("--paper"),border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",marginLeft:k?-7:0}}><Logo src={p.logo} size={12}/></div>)}</div><span style={{fontSize:12,color:c("--ink-3")}}>{projs.length} project{projs.length>1?"s":""}</span></> : <span style={{fontSize:12.5,color:c("--ink-3")}}>Not yet shown</span>}
+                    </div>
+                  </div>
+                );})}
+              </div>
+              <div style={{display:"flex",alignItems:"center",gap:10,margin:"40px 0 22px"}}><span style={{fontFamily:F.mono,fontSize:11,letterSpacing:"0.1em",textTransform:"uppercase",color:c("--ink-3")}}>Tools</span><span style={{fontFamily:F.mono,fontSize:11,color:c("--ink-3")}}>{TOOL_COUNT}</span></div>
+              <div className="noscroll" style={{display:"flex",gap:16,overflowX:"auto",padding:"4px 2px 10px",WebkitMaskImage:"linear-gradient(90deg,#000 0,#000 calc(100% - 52px),transparent 100%)",maskImage:"linear-gradient(90deg,#000 0,#000 calc(100% - 52px),transparent 100%)"}}>
+                {TOOL_USAGE.map((t,i)=>(
+                  <div key={i} className="lift" onClick={()=>setToolPopup(t)} style={{flex:"0 0 auto",width:214,scrollSnapAlign:"start",border:`1px solid ${c("--line-soft")}`,borderRadius:20,background:c("--paper"),padding:"20px 20px 16px",cursor:"pointer",display:"flex",flexDirection:"column"}} onMouseEnter={e=>{e.currentTarget.style.borderColor=c("--line");e.currentTarget.style.transform="translateY(-3px)";}} onMouseLeave={e=>{e.currentTarget.style.borderColor=c("--line-soft");e.currentTarget.style.transform="none";}}>
+                    <div style={{width:46,height:46,borderRadius:13,border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",marginBottom:16}}><Logo src={t.logo} size={26}/></div>
+                    <div style={{fontSize:15.5,fontWeight:600,color:c("--ink"),marginBottom:12,minHeight:20}}>{t.name}</div>
+                    <div style={{marginTop:"auto",paddingTop:14,borderTop:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                      <div style={{display:"flex"}}>{t.projects.slice(0,3).map((p,k)=><div key={k} style={{width:22,height:22,borderRadius:"50%",background:c("--paper"),border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",marginLeft:k?-7:0}}><Logo src={p.logo} size={12}/></div>)}</div>
+                      <span style={{fontSize:12,color:c("--ink-3")}}>{t.projects.length} project{t.projects.length>1?"s":""}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <Divider/>
+
+            {/* EXPERIENCE */}
+            <section>
+              <SecHead st={{marginBottom:34}}>Experience</SecHead>
+              <div style={{display:"flex",flexDirection:"column",gap:40}}>
+                {d.experience.map((ex,i)=>(<div key={i} style={{display:"flex",gap:22}}>
+                  <div style={{width:52,height:52,borderRadius:14,border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Logo src={ex.logo} size={26}/></div>
+                  <div style={{flex:1,paddingTop:2}}>
+                    <div style={{display:"flex",alignItems:"center",gap:10}}><span style={{fontSize:17,fontWeight:600,color:c("--ink")}}>{ex.organization}</span><span style={{fontSize:12,color:c("--ink-2"),border:`1px solid ${c("--line-soft")}`,borderRadius:999,padding:"3px 10px"}}>{ex.type}</span></div>
+                    {ex.roles.map((ro,j)=>(<div key={j} style={{marginTop:j?20:10}}><div style={{fontSize:15,fontWeight:500,color:c("--ink")}}>{ro.title}</div><div style={{fontSize:13,color:c("--ink-3"),marginTop:3}}>{ro.period} · {ex.location}</div><div style={{fontSize:14.5,color:c("--ink-2"),lineHeight:1.7,marginTop:12}}>{ro.description}</div></div>))}
+                  </div>
+                </div>))}
+              </div>
+            </section>
+
+            <Divider/>
+
+            {/* ACHIEVEMENTS */}
+            <section>
+              <SecHead st={{marginBottom:34}}>Achievements & credentials</SecHead>
+              <div style={{display:"flex",flexDirection:"column",gap:30}}>
+                {d.certificates.map((ct,i)=>(<div key={i} style={{display:"flex",gap:22,alignItems:"center"}}>
+                  <div style={{width:52,height:52,borderRadius:14,border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Logo src={ct.logo} size={26}/></div>
+                  <div><div style={{fontSize:16,fontWeight:600,color:c("--ink")}}>{ct.title}</div><div style={{fontSize:13.5,color:c("--ink-2"),marginTop:5}}>{ct.issuer} · {ct.issued}</div></div>
+                </div>))}
+              </div>
+            </section>
+
+            <Divider/>
+
+            {/* ACADEMICS */}
+            <section>
+              <SecHead st={{marginBottom:34}}>Academics</SecHead>
+              <div style={{display:"flex",flexDirection:"column",gap:30}}>
+                {d.academics.map((a,i)=>(<div key={i} style={{display:"flex",gap:22,alignItems:"center"}}>
+                  <div style={{width:52,height:52,borderRadius:14,border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Logo src={a.logo} size={26}/></div>
+                  <div style={{flex:1}}><div style={{fontSize:16,fontWeight:600,color:c("--ink")}}>{a.degree}</div><div style={{fontSize:13.5,color:c("--ink-2"),marginTop:4}}>{a.institution} · {a.period}</div>{a.note&&<div style={{fontSize:13,color:c("--ink-3"),marginTop:4}}>{a.note}</div>}</div>
+                  <div className="head tnum" style={{fontSize:21,color:c("--ink")}}>{a.gpa}</div>
+                </div>))}
+              </div>
+            </section>
+          </main>
+
+          {/* RIGHT */}
+          <aside className="noscroll" style={{flex:"0 0 404px",width:404,position:"sticky",top:24,alignSelf:"flex-start",maxHeight:"calc(100vh - 40px)",overflowY:"auto"}}>
+            {view==="recruiter"?<RecruiterPanel d={d} onProjects={setToolPopup}/>:<StudentPanel d={d}/>}
+          </aside>
+      </div>
+
+      {allOpen && <AllProjectsModal onClose={()=>setAllOpen(false)} onOpen={(pr,t)=>setModal({project:pr,tab:t})}/>}
+      {toolPopup && <ToolProjectsPopup tool={toolPopup} onClose={()=>setToolPopup(null)} onOpen={(pr,t)=>setModal({project:pr,tab:t})}/>}
+      {modal && <ProjectModal project={modal.project} initialTab={modal.tab} onClose={()=>setModal(null)}/>}
+      <CoachChat d={d}/>
+      <DebugPanel bump={bump}/>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
