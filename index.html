@@ -32,7 +32,7 @@
     --f-body:'Google Sans Flex','Inter Tight',ui-sans-serif,-apple-system,system-ui,sans-serif;
     --f-mono:'Supply Mono',ui-monospace,Menlo,monospace;
     --r:24px; --r-lg:32px; --content-w:1320px;
-    --ease-out:cubic-bezier(.22,1,.36,1); --ease-spring:cubic-bezier(.34,1.56,.64,1);
+    --ease-out:cubic-bezier(.22,1,.36,1); --ease-spring:cubic-bezier(.34,1.56,.64,1); --ease-apple:cubic-bezier(.32,.72,0,1); --ease-premium:cubic-bezier(.4,0,.2,1); --ease-butter:cubic-bezier(.16,1,.3,1);
   }
   *{ margin:0; padding:0; box-sizing:border-box; }
   html{ scroll-behavior:smooth; }
@@ -48,8 +48,15 @@
   @keyframes heartPop{ 0%{transform:scale(1);} 25%{transform:scale(1.42);} 55%{transform:scale(.85);} 100%{transform:scale(1);} }
   @keyframes ringBurst{ 0%{transform:translate(-50%,-50%) scale(.4);opacity:.5;} 100%{transform:translate(-50%,-50%) scale(2.6);opacity:0;} }
   @keyframes tipIn{ from{opacity:0;transform:translateY(-4px);} to{opacity:1;transform:translateY(0);} }
-  .rise{ animation:riseUp .4s ease-out both; }
-  .lift{ transition:transform .16s ease-out, box-shadow .16s ease-out, border-color .16s ease-out, background .16s ease-out; }
+  @keyframes spinRing{ from{transform:rotate(0deg);} to{transform:rotate(360deg);} }
+  @keyframes viewMorph{ 0%{opacity:.5;filter:blur(18px);transform:scale(.95) translateY(14px);} 45%{opacity:1;filter:blur(6px);} 100%{opacity:1;filter:blur(0);transform:none;} }
+  @keyframes modalPop{ 0%{opacity:.4;filter:blur(12px);transform:scale(.9) translateY(8px);} 50%{opacity:1;} 100%{opacity:1;filter:blur(0);transform:scale(1) translateY(0);} }
+  @keyframes overlayIn{ from{opacity:0;} to{opacity:1;} }
+  @keyframes shineSweep{ 0%{transform:translateX(-160%) skewX(-16deg);} 100%{transform:translateX(360%) skewX(-16deg);} }
+  .rise{ animation:riseUp .6s var(--ease-butter) both; }
+  .morph{ animation:viewMorph .66s var(--ease-butter) both; will-change:transform,filter,opacity; }
+  .pop{ animation:modalPop .54s var(--ease-butter) both; will-change:transform,filter,opacity; }
+  .lift{ transition:transform .24s var(--ease-apple), box-shadow .3s var(--ease-apple), border-color .22s var(--ease-apple), background .22s var(--ease-apple), opacity .2s var(--ease-apple); }
   @media (prefers-reduced-motion: reduce){ *{ animation:none !important; } }
 </style>
 <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
@@ -99,28 +106,28 @@ const tlogo=(t)=>TOOL_LOGO[t.name]||t.logo;
 const clogo=(company,fallback)=>COMPANY_LOGO[company]||fallback;
 const skillPct=(b)=>b==="Excellent"?95:b==="Strong"?80:b==="Good"?66:b==="Performing"?54:36;
 const SKILL_GROUPS=[
-  {cat:"Domain skills", items:[
+  {cat:"Domain skills", icon:"chart", overall:"Excellent", items:[
     {name:"Data Analysis",badge:"Excellent",icon:"chart",ids:[1,2,4,7]},
     {name:"Metric Definition",badge:"Excellent",icon:"target",ids:[1,4,5]},
     {name:"Spreadsheet Modeling",badge:"Strong",icon:"grid",ids:[2,4,7]},
     {name:"Financial Modeling",badge:"Developing",icon:"dollar",ids:[3,6]},
   ]},
-  {cat:"Communication", items:[
+  {cat:"Communication", icon:"chat", overall:"Strong", items:[
     {name:"Data storytelling",badge:"Strong",icon:"book",ids:[4,5,6]},
     {name:"Written communication",badge:"Strong",icon:"chat",ids:[4,7]},
     {name:"Presenting",badge:"Good",icon:"mic",ids:[5,7]},
   ]},
-  {cat:"People skills", items:[
+  {cat:"People skills", icon:"users", overall:"Good", items:[
     {name:"Stakeholder collaboration",badge:"Strong",icon:"users",ids:[4,6,7]},
     {name:"Negotiation",badge:"Developing",icon:"chat",ids:[6]},
     {name:"Interpersonal",badge:"Good",icon:"users",ids:[5,7]},
   ]},
-  {cat:"Decision-making", items:[
+  {cat:"Decision-making", icon:"branch", overall:"Excellent", items:[
     {name:"Logical reasoning",badge:"Excellent",icon:"branch",ids:[1,2,4]},
     {name:"Working through ambiguity",badge:"Strong",icon:"merge",ids:[6,7]},
     {name:"Stakeholder management",badge:"Strong",icon:"target",ids:[4,7]},
   ]},
-  {cat:"Execution", items:[
+  {cat:"Execution", icon:"flask", overall:"Strong", items:[
     {name:"Prototyping",badge:"Strong",icon:"flask",ids:[2,4]},
     {name:"Figuring things out",badge:"Strong",icon:"bulb",ids:[6,7]},
     {name:"Shipping independently",badge:"Excellent",icon:"chart",ids:[6,7]},
@@ -132,21 +139,21 @@ const TOOLS=[
   {name:"Google Docs",logo:"https://www.google.com/s2/favicons?sz=64&domain=docs.google.com"},
   {name:"Amplitude",logo:"https://www.google.com/s2/favicons?sz=64&domain=amplitude.com"},
 ];
-const projFromIds=(ids)=>ids.map(id=>{const s=DATA.scenarios.find(x=>x.id===id); return s?{company:s.company,short:(SCORE[id]||{}).short||s.title,logo:clogo(s.company,s.companyLogo)}:null;}).filter(Boolean);
+const projFromIds=(ids)=>ids.map(id=>{const s=DATA.scenarios.find(x=>x.id===id); return s?{id:s.id,company:s.company,short:(SCORE[id]||{}).short||s.title,logo:clogo(s.company,s.companyLogo)}:null;}).filter(Boolean);
 /* recruiter criteria — label + the projects that demonstrate it (mid = related projects). Derived, flagged. */
 const CRIT={
   great:[
-    {label:"Quantitative analysis",line:"She puts a number on the problem before she recommends a fix. Same instinct your BA team runs on.",ids:[1,2,4,7]},
-    {label:"Metric fluency",line:"Talks in metrics, not opinions. She'd keep pace in your weekly reviews.",ids:[1,4,5]},
-    {label:"Self-directed delivery",line:"Takes an open brief and ships it without hand-holding.",ids:[6,7]},
+    {label:"Data-driven decisions",line:"Consistently turns data into clear, defensible decisions.",ids:[1,2,4,7]},
+    {label:"Stakeholder judgment",line:"Handles stakeholder trade-offs and explains her reasoning clearly.",ids:[4,5,7]},
+    {label:"Self-directed delivery",line:"Takes ambiguous briefs and moves them forward independently.",ids:[6,7]},
   ],
   mid:[
-    {label:"Experiment design",line:"Strong on clean A/Bs. Still growing into messier, multi-variant tests.",ids:[5,4]},
-    {label:"Executive communication",line:"Clear writer. The exec-level narrative is still coming together.",ids:[4,7,5]},
+    {label:"Experiment design",line:"Runs clean A/B tests. Multivariate testing is a natural next step.",ids:[5,4]},
+    {label:"Executive reporting",line:"Project pitches are well structured. Executive reporting is a natural next step.",ids:[4,7,5]},
   ],
   dev:[
-    {label:"SQL at scale",line:"Not pulling her own data yet. She'd lean on your data team early on.",ids:[]},
-    {label:"Financial modeling",line:"Early on modeling. It showed up in a couple of her projects.",ids:[3,6]},
+    {label:"Production SQL ownership",line:"Production SQL ownership",ids:[]},
+    {label:"Financial forecasting",line:"Financial forecasting",ids:[3,6]},
   ],
 };
 const ELIGIBLE=["Work authorization","Level requirement","Scenario coverage","Assessment complete"];
@@ -169,6 +176,9 @@ const Ic=({d,s=16,col="currentColor",f="none",sw=1.7,st={}})=>(
   </svg>
 );
 const IcPlay=(p)=><Ic d="M6 4l14 8-14 8V4z" f={p.f||"currentColor"} sw={0} {...p}/>;
+const IcBag=(p)=><Ic d={["M4 7h16v13H4z","M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2","M4 12h16"]} {...p}/>;
+const IcPin=(p)=><Ic d={["M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0116 0z","M12 12a2.5 2.5 0 100-5 2.5 2.5 0 000 5z"]} {...p}/>;
+const IcUp=(p)=><Ic d={["M12 19V6","M6 12l6-6 6 6"]} {...p}/>;
 const IcArrowL=(p)=><Ic d="M15 18l-6-6 6-6" {...p}/>;
 const IcArrowR=(p)=><Ic d="M9 6l6 6-6 6" {...p}/>;
 const IcCheck=(p)=><Ic d="M20 6L9 17l-5-5" {...p}/>;
@@ -189,14 +199,15 @@ const IcTrend=(p)=><Ic d={["M23 6l-9.5 9.5-5-5L1 18","M17 6h6v6"]} {...p}/>;
 const IcGear=(p)=><Ic d={["M12 15a3 3 0 100-6 3 3 0 000 6z","M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-2.82 1.17V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9z"]} {...p}/>;
 const IcBolt=(p)=><Ic d="M13 2L4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5z" f={p.f||"currentColor"} sw={0} {...p}/>;
 /* laurel leaf — brand lime. LEFT = base paths flipped (-scaleX); RIGHT = base paths. */
-const Laurel=({flip,size=40,col="#1F1D1E"})=>(
+const Laurel=({flip,size=40,col="#1F1D1E",gold})=>{const f=gold?"url(#laurelGold)":"currentColor";return (
   <svg width={Math.round(size*22/46)} height={size} viewBox="0 0 22 46" fill="none" style={{transform:flip?"none":"scaleX(-1)",color:col,display:"block"}} aria-hidden="true">
-    <path d="M0 44.2922C1.14739 43.1446 3.4424 36.2606 16.0631 39.7027C15.2982 43.1448 11.0147 48.8816 0 44.2922Z" fill="currentColor"/>
-    <path d="M21.885 25.2823C22.5227 28.7501 20.8149 35.7034 8.88309 35.7721C9.49228 34.2682 9.17907 25.9342 21.885 25.2823Z" fill="currentColor"/>
-    <path d="M20.2805 12.0451C21.8213 15.2166 22.0328 22.3744 10.5526 25.6274C10.738 24.0154 8.21024 16.0669 20.2805 12.0451Z" fill="currentColor"/>
-    <path d="M9.08925 0C12.0529 1.9102 15.9507 7.91541 7.82985 16.6569C7.15072 15.1828 0.864008 9.70431 9.08925 0Z" fill="currentColor"/>
+    {gold && <defs><linearGradient id="laurelGold" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stopColor="#F2DA97"/><stop offset="0.45" stopColor="#C9A03A"/><stop offset="0.75" stopColor="#A67C26"/><stop offset="1" stopColor="#E4C878"/></linearGradient></defs>}
+    <path d="M0 44.2922C1.14739 43.1446 3.4424 36.2606 16.0631 39.7027C15.2982 43.1448 11.0147 48.8816 0 44.2922Z" fill={f}/>
+    <path d="M21.885 25.2823C22.5227 28.7501 20.8149 35.7034 8.88309 35.7721C9.49228 34.2682 9.17907 25.9342 21.885 25.2823Z" fill={f}/>
+    <path d="M20.2805 12.0451C21.8213 15.2166 22.0328 22.3744 10.5526 25.6274C10.738 24.0154 8.21024 16.0669 20.2805 12.0451Z" fill={f}/>
+    <path d="M9.08925 0C12.0529 1.9102 15.9507 7.91541 7.82985 16.6569C7.15072 15.1828 0.864008 9.70431 9.08925 0Z" fill={f}/>
   </svg>
-);
+);};
 /* overall-performance medal (icons0 solar:medal-star) */
 const MedalStar=({s=30,col})=>(
   <svg width={s} height={s} viewBox="0 0 24 24" fill="none" style={{display:"block"}} aria-hidden="true"><g stroke={col||c("--ink")} strokeWidth="1.5" fill="none">
@@ -216,7 +227,7 @@ const LogoStack=({items,size=20,max=4})=>{
     {items.length>max && <div style={{width:size+8,height:size+8,borderRadius:"50%",background:c("--sunken"),border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",marginLeft:-9,fontSize:11,fontWeight:600,color:c("--ink-2")}}>+{items.length-max}</div>}
   </div>);
 };
-const Divider=()=>(<div style={{height:1,background:c("--line-soft"),margin:"72px 0"}}/>);
+const Divider=()=>(<div style={{height:54}}/>);
 const SecHead=({children,st={}})=>(<h2 className="head" style={{fontSize:24,color:c("--ink"),lineHeight:1.25,...st}}>{children}</h2>);
 const badgePill=(b)=>(<span style={{fontSize:12.5,fontWeight:600,padding:"5px 12px",borderRadius:999,whiteSpace:"nowrap",...badgeStyle(b)}}>{b}</span>);
 
@@ -258,7 +269,21 @@ const TOOL_USAGE=(()=>{
   });});
   return Object.values(m).sort((a,b)=>b.projects.length-a.projects.length);
 })();
-const SKILL_COUNT=SKILL_GROUPS.reduce((a,g)=>a+g.items.length,0), TOOL_COUNT=TOOL_USAGE.length;
+/* curated tool proficiency (rated like skills); logos from images/logos, projects derived */
+const TOOLS_RATED=[
+  {name:"SQL",logo:"images/logos/postgresql.svg",badge:"Excellent",ids:[1,2,4,6,7]},
+  {name:"Tableau",logo:"images/logos/tableau.svg",badge:"Excellent",ids:[1,4,5]},
+  {name:"Python",logo:"images/logos/python.svg",badge:"Strong",ids:[2,6,7]},
+  {name:"Power BI",logo:"images/logos/power-bi.svg",badge:"Strong",ids:[4,5]},
+  {name:"Amplitude",logo:"images/logos/amplitude.svg",badge:"Strong",ids:[2,5,7]},
+  {name:"dbt",logo:"images/logos/dbt.svg",badge:"Good",ids:[6]},
+  {name:"Looker Studio",logo:"images/logos/looker-studio.png",badge:"Strong",ids:[4,5]},
+  {name:"Google Sheets",logo:"images/logos/google-sheets.png",badge:"Excellent",ids:[1,2,3,4,7]},
+  {name:"Excel",logo:"images/logos/excel.png",badge:"Strong",ids:[3,4,6]},
+  {name:"Claude",logo:"images/logos/claude.png",badge:"Excellent",ids:[1,4,6,7]},
+  {name:"ChatGPT",logo:"images/logos/chatgpt.png",badge:"Good",ids:[2,5,7]},
+];
+const SKILL_COUNT=SKILL_GROUPS.reduce((a,g)=>a+g.items.length,0), TOOL_COUNT=TOOLS_RATED.length;
 
 /* Flat, plain button — solid ink or outline. No gradients, no shadows. */
 const TButton=({children,variant="dark",style={},...p})=>{
@@ -283,26 +308,34 @@ const ResourceRow=({kind,label,meta,onClick})=>(
 );
 
 /* ═══ PRESENTATION VISUAL ═══ */
+/* subtle randomized (deterministic by id) presentation backgrounds — template only, no photos */
+const PRES_GRADS=[
+  "linear-gradient(142deg, #FCFBF8 0%, #EFEDE7 100%)",
+  "linear-gradient(142deg, #F8FAFB 0%, #E9EEF1 100%)",
+  "linear-gradient(142deg, #FBF8F6 0%, #F0E9E4 100%)",
+  "linear-gradient(142deg, #F7FBF8 0%, #E8F1EB 100%)",
+  "linear-gradient(142deg, #FAF8FB 0%, #EDE9F1 100%)",
+  "radial-gradient(130% 120% at 22% 8%, #FCFBF9 0%, #EBE9E4 100%)",
+  "linear-gradient(142deg, #FBFAF6 0%, #EEEDE6 100%)",
+];
+/* presenter placeholders — rotate by project; hides gracefully if a file is missing */
+const PRESENTERS=["images/presenters/1.png","images/presenters/2.png","images/presenters/3.png","images/presenters/4.png","images/presenters/5.png","images/presenters/6.png","images/presenters/7.png"];
 const PresentationVisual=({project,big})=>{
   const [hov,setHov]=useState(false); const s=SCORE[project.id];
-  const thumb=THUMB[project.company];
+  const grad=PRES_GRADS[project.id % PRES_GRADS.length];
+  const presenter=PRESENTERS[project.id % PRESENTERS.length];
   return (
-    <div onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)} style={{position:"relative",width:"100%",aspectRatio:big?"16/9":"16/10",borderRadius:14,overflow:"hidden",background:thumb?c("--sunken"):"radial-gradient(120% 120% at 50% 12%, #FFFFFF, #EFEFEF)",border:`1px solid ${c("--line-soft")}`}}>
-      {thumb ? (
-        <img src={thumb} alt="" style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover"}}/>
-      ) : (
-        <div style={{position:"absolute",inset:big?"9%":"11%",background:c("--bg"),borderRadius:12,border:`1px solid ${c("--line-soft")}`,padding:big?"26px 30px":"14px 16px",display:"flex",flexDirection:"column"}}>
-          <div style={{display:"flex",alignItems:"center",gap:7}}><Logo src={clogo(project.company,project.companyLogo)} size={big?18:14} rad={4}/><span style={{fontSize:big?13:11,color:c("--ink-2"),fontWeight:500}}>{project.company}</span></div>
-          <div style={{flex:1,display:"flex",flexDirection:"column",justifyContent:"center"}}>
-            <div className="head" style={{fontSize:big?28:16,color:c("--ink"),lineHeight:1.18}}>{s.short}</div>
-            <div style={{width:big?42:26,height:big?3:2,background:c("--ink"),marginTop:big?14:8,borderRadius:2}}/>
-          </div>
-          <span style={{fontFamily:F.mono,fontSize:big?10:8.5,letterSpacing:"0.12em",textTransform:"uppercase",color:c("--ink-3")}}>ZERO · Case Study</span>
+    <div onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)} style={{position:"relative",width:"100%",aspectRatio:big?"16/9":"16/10",borderRadius:14,overflow:"hidden",background:grad,border:`1px solid ${c("--line-soft")}`}}>
+      <div style={{position:"absolute",inset:big?"9%":"11%",background:c("--bg"),borderRadius:12,border:`1px solid ${c("--line-soft")}`,padding:big?"26px 30px":"14px 16px",display:"flex",flexDirection:"column"}}>
+        <div style={{display:"flex",alignItems:"center",gap:7}}><Logo src={clogo(project.company,project.companyLogo)} size={big?18:14} rad={4}/><span style={{fontSize:big?13:11,color:c("--ink-2"),fontWeight:500}}>{project.company}</span></div>
+        <div style={{flex:1,display:"flex",flexDirection:"column",justifyContent:"center"}}>
+          <div className="head" style={{fontSize:big?28:16,color:c("--ink"),lineHeight:1.18}}>{s.short}</div>
+          <div style={{width:big?42:26,height:big?3:2,background:c("--ink"),marginTop:big?14:8,borderRadius:2}}/>
         </div>
-      )}
-      <div style={{position:"absolute",right:big?"5%":"6%",bottom:big?"7%":"8%",width:big?"17%":"26%",aspectRatio:"1",borderRadius:12,background:"#DCDCDC",border:`2px solid ${c("--bg")}`,overflow:"hidden"}}>
-        <img src={PHOTO} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>
-        <div style={{position:"absolute",top:6,left:6,width:7,height:7,borderRadius:4,background:c("--signal"),boxShadow:"0 0 0 2px rgba(255,255,255,.9)"}}/>
+        <span style={{fontFamily:F.mono,fontSize:big?10:8.5,letterSpacing:"0.12em",textTransform:"uppercase",color:c("--ink-3")}}>ZERO · Case Study</span>
+      </div>
+      <div style={{position:"absolute",right:big?"5%":"6%",bottom:big?"7%":"8%",width:big?"17%":"26%",aspectRatio:"1",borderRadius:12,background:"#DCDCDC",border:`2px solid ${c("--bg")}`,overflow:"hidden",boxShadow:"0 6px 18px rgba(0,0,0,.14)"}}>
+        <img src={presenter} alt="" onError={e=>{e.target.onerror=null;e.target.src="images/profiles/dhruv-profile.png";}} style={{width:"100%",height:"100%",objectFit:"cover"}}/>
       </div>
       <div style={{position:"absolute",inset:0,background:"rgba(0,0,0,.26)",opacity:hov?1:0,transition:"opacity .16s",display:"flex",alignItems:"center",justifyContent:"center",pointerEvents:"none"}}>
         <div style={{width:big?60:40,height:big?60:40,borderRadius:"50%",background:"rgba(255,255,255,.2)",border:"1px solid rgba(255,255,255,.6)",display:"flex",alignItems:"center",justifyContent:"center"}}><IcPlay s={big?22:15} f="#fff"/></div>
@@ -321,21 +354,23 @@ const ProjectCard=({project,onOpen,grid})=>{
       onMouseEnter={e=>{e.currentTarget.style.boxShadow=c("--sh-hover");e.currentTarget.style.borderColor=c("--line");}} onMouseLeave={e=>{e.currentTarget.style.boxShadow=c("--sh-card");e.currentTarget.style.borderColor=c("--line-soft");}}>
       <div style={{padding:14}}><PresentationVisual project={project}/></div>
       <div style={{padding:"2px 22px 20px",display:"flex",flexDirection:"column",flex:1}}>
-        <div style={{display:"inline-flex",alignSelf:"flex-start",alignItems:"center",gap:7,background:c("--sunken"),borderRadius:999,padding:"6px 14px 6px 11px",marginBottom:11}}>
-          <IcScore s={16}/>
-          <span className="head tnum" style={{fontSize:14,color:c("--ink"),lineHeight:1}}>{rating.toFixed(1)}</span>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,marginBottom:11}}>
+          <div style={{display:"inline-flex",alignItems:"center",gap:8,minWidth:0}}>
+            <Logo src={clogo(project.company,project.companyLogo)} size={19} rad={6}/>
+            <span style={{fontSize:13,fontWeight:500,color:c("--ink-2"),whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{project.company}</span>
+          </div>
+          <div style={{display:"inline-flex",alignItems:"center",gap:7,background:c("--sunken"),borderRadius:999,padding:"6px 14px 6px 11px",flexShrink:0}}>
+            <IcScore s={16}/>
+            <span className="head tnum" style={{fontSize:14,color:c("--ink"),lineHeight:1}}>{rating.toFixed(1)}</span>
+          </div>
         </div>
         <h3 className="head" style={{fontSize:19,color:c("--ink"),lineHeight:1.24,marginBottom:8}}>{s.short}</h3>
-        <div style={{fontSize:14,color:c("--ink-2"),lineHeight:1.55,marginBottom:16,display:"-webkit-box",WebkitLineClamp:3,WebkitBoxOrient:"vertical",overflow:"hidden"}}>{s.desc||project.brief}</div>
-        <div style={{height:1,background:c("--line-soft"),marginBottom:14}}/>
-        <div style={{display:"flex",flexDirection:"column",gap:8}}>
-          <ResourceRow kind="video" label="Video walkthrough" meta="MP4 · 4:12" onClick={e=>{e.stopPropagation();onOpen(project,"Presentation");}}/>
-          {dels.slice(0,1).map((dd,i)=><ResourceRow key={i} kind="doc" label={dd.title} meta="PDF document" onClick={e=>{e.stopPropagation();onOpen(project,"Deliverables");}}/>)}
-          {dels.length>1 && <div className="lift" onClick={e=>{e.stopPropagation();onOpen(project,"Deliverables");}} style={{display:"flex",alignItems:"center",gap:8,padding:"7px 12px",fontSize:13,fontWeight:600,color:c("--ink-2"),cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.color=c("--ink")} onMouseLeave={e=>e.currentTarget.style.color=c("--ink-2")}>+ {dels.length-1} more file{dels.length-1>1?"s":""} <IcArrowR s={13} col={c("--ink-3")}/></div>}
-        </div>
-        <div style={{marginTop:"auto",paddingTop:18}}>
-          <div style={{fontFamily:F.mono,fontSize:10,letterSpacing:"0.1em",textTransform:"uppercase",color:c("--ink-3"),marginBottom:10}}>Tools</div>
-          <LogoStack items={tools} size={26} max={6}/>
+        <div style={{fontSize:14,color:c("--ink-2"),lineHeight:1.55,marginBottom:16}}>{s.desc||project.brief}</div>
+        <div style={{height:1,background:c("--line-soft"),marginTop:"auto",marginBottom:14}}/>
+        <div style={{display:"flex",alignItems:"center",gap:8}}>
+          <span style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5,color:c("--ink-2"),background:c("--sunken"),borderRadius:999,padding:"5px 12px"}}><IcPlay s={10} f={c("--ink-2")}/>4:12</span>
+          <span style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:12.5,color:c("--ink-2"),background:c("--sunken"),borderRadius:999,padding:"5px 12px"}}><IcDoc s={12} col={c("--ink-2")}/>{dels.length} file{dels.length>1?"s":""}</span>
+          <div style={{marginLeft:"auto"}}><LogoStack items={tools} size={22} max={4}/></div>
         </div>
       </div>
     </div>
@@ -349,8 +384,8 @@ const ProjectModal=({project,initialTab,onClose})=>{
   useEffect(()=>{ const h=e=>e.key==="Escape"&&onClose(); window.addEventListener("keydown",h); return ()=>window.removeEventListener("keydown",h); },[]);
   const tabs=["Presentation","Deliverables","Review"];
   return (
-    <div onClick={onClose} style={{position:"fixed",inset:0,zIndex:9999,background:"rgba(0,0,0,.42)",display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
-      <div onClick={e=>e.stopPropagation()} className="rise" style={{position:"relative",width:"min(92vw,860px)",maxHeight:"88vh",background:c("--bg"),borderRadius:28,boxShadow:c("--sh-modal"),display:"flex",flexDirection:"column",overflow:"hidden"}}>
+    <div onClick={onClose} style={{position:"fixed",inset:0,zIndex:9999,background:"rgba(0,0,0,.42)",backdropFilter:"blur(6px)",WebkitBackdropFilter:"blur(6px)",display:"flex",alignItems:"center",justifyContent:"center",padding:24,animation:"overlayIn .32s var(--ease-apple) both"}}>
+      <div onClick={e=>e.stopPropagation()} className="pop" style={{position:"relative",width:"min(92vw,860px)",maxHeight:"88vh",background:c("--bg"),borderRadius:28,boxShadow:c("--sh-modal"),display:"flex",flexDirection:"column",overflow:"hidden"}}>
         <button aria-label="Close" onClick={onClose} className="lift" style={{position:"absolute",top:20,right:20,width:34,height:34,borderRadius:"50%",border:`1px solid ${c("--line")}`,background:c("--bg"),display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",zIndex:5}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background=c("--bg")}><IcX s={15} col={c("--ink")}/></button>
         <div style={{padding:"30px 34px 0"}}>
           <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}><Logo src={clogo(project.company,project.companyLogo)} size={18} rad={5}/><span style={{fontSize:13,color:c("--ink-2"),fontWeight:500}}>{project.company}</span></div>
@@ -396,7 +431,7 @@ const CritSection=({title,count,rows,Marker,muted,onProjects,mid})=>(
       {rows.map((r,i)=>{const projs=projFromIds(r.ids); const has=projs.length>0;
         return (<div key={i} className="lift" onClick={has?()=>onProjects({name:r.label,iconNode:<Marker/>,sub:(mid?"Related in ":"Shown in ")+projs.length+" project"+(projs.length>1?"s":""),projects:projs}):undefined} style={{display:"flex",alignItems:"flex-start",gap:13,padding:"11px 8px",margin:"0 -8px",borderRadius:12,cursor:has?"pointer":"default"}} onMouseEnter={e=>{if(has)e.currentTarget.style.background=c("--sunken");}} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
           <span style={{flexShrink:0,marginTop:1}}><Marker/></span>
-          <span style={{fontSize:14.5,color:muted?c("--ink-3"):c("--ink-2"),lineHeight:1.5,flex:1,display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden"}}>{r.line}</span>
+          <span style={{fontSize:14.5,color:muted?c("--ink-3"):c("--ink-2"),lineHeight:1.5,flex:1}}>{r.line}</span>
           {has && <span style={{flexShrink:0,marginTop:3}}><IcArrowR s={15} col={c("--ink-3")}/></span>}
         </div>);
       })}
@@ -418,82 +453,105 @@ const RecruiterPanel=({d,onProjects})=>{
   const [elig,setElig]=useState(false);
   const matchN=useCountUp(MATCH);
   return (
-  <div className="rise" style={{background:c("--bg"),border:`1px solid ${c("--line")}`,borderRadius:c("--r-lg"),boxShadow:"0 1px 2px rgba(0,0,0,.04), 0 16px 44px rgba(0,0,0,.07)",padding:"30px 28px 28px"}}>
-    <div style={{display:"flex",alignItems:"center",gap:12}}>
-      <div style={{width:42,height:42,borderRadius:12,border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Logo src={d.zerosAssessment.assessedFor.companyLogo} size={23}/></div>
-      <div><div style={{fontSize:16.5,fontWeight:600,color:c("--ink")}}>Business Analyst</div><div style={{fontSize:13.5,color:c("--ink-2")}}>Strategy & Operations · Ramp</div></div>
+  <div className="morph" style={{background:c("--bg"),border:`1px solid ${c("--line")}`,borderRadius:c("--r-lg"),boxShadow:"0 1px 2px rgba(0,0,0,.04), 0 16px 44px rgba(0,0,0,.07)",display:"flex",flexDirection:"column",maxHeight:"calc(100vh - 48px)",overflow:"hidden"}}>
+    {/* header — fixed */}
+    <div style={{flexShrink:0,padding:"28px 28px 20px"}}>
+      <div style={{display:"flex",alignItems:"center",gap:12}}>
+        <div style={{width:42,height:42,borderRadius:12,border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Logo src={d.zerosAssessment.assessedFor.companyLogo} size={23}/></div>
+        <div><div style={{fontSize:16.5,fontWeight:600,color:c("--ink")}}>Business Analyst</div><div style={{fontSize:13.5,color:c("--ink-2")}}>Strategy & Operations · Ramp</div></div>
+      </div>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,marginTop:22}}>
+        <div>
+          <div className="head tnum" style={{fontSize:48,color:c("--ink"),letterSpacing:"-0.03em",lineHeight:1}}>{matchN}%</div>
+          <div style={{fontSize:14.5,color:c("--ink-2"),marginTop:5}}>match · strong fit</div>
+        </div>
+        <div style={{position:"relative",flexShrink:0}} onMouseEnter={()=>setElig(true)} onMouseLeave={()=>setElig(false)}>
+          <div style={{display:"inline-flex",alignItems:"center",gap:8,padding:"9px 15px",borderRadius:999,background:c("--signal-soft"),color:c("--signal"),fontSize:13.5,fontWeight:600,cursor:"default"}}><IcCheck s={14} col={c("--signal")} sw={2.6}/>Eligible · {ELIGIBLE.length} / {ELIGIBLE.length}</div>
+          {elig && <div style={{position:"absolute",top:"calc(100% + 8px)",right:0,zIndex:30,width:248,background:c("--paper"),border:`1px solid ${c("--line")}`,borderRadius:16,boxShadow:"0 10px 30px rgba(0,0,0,.12)",padding:"14px 16px",animation:"tipIn .16s ease both"}}>
+            <div style={{fontFamily:F.mono,fontSize:10,letterSpacing:"0.1em",textTransform:"uppercase",color:c("--ink-3"),marginBottom:10}}>Eligibility · {ELIGIBLE.length}/{ELIGIBLE.length}</div>
+            {ELIGIBLE.map((e,i)=>(<div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"6px 0"}}><span style={{width:18,height:18,borderRadius:9,background:c("--signal"),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><IcCheck s={11} col="#fff" sw={2.6}/></span><span style={{fontSize:13.5,color:c("--ink")}}>{e}</span></div>))}
+          </div>}
+        </div>
+      </div>
     </div>
-    <div style={{display:"flex",alignItems:"baseline",gap:11,marginTop:26}}>
-      <span className="head tnum" style={{fontSize:48,color:c("--ink"),letterSpacing:"-0.03em"}}>{matchN}%</span>
-      <span style={{fontSize:15,color:c("--ink-2")}}>match · strong fit</span>
+    {/* alignment — scrolls internally */}
+    <div className="noscroll" style={{flex:"1 1 auto",minHeight:0,overflowY:"auto",padding:"2px 28px 10px",borderTop:`1px solid ${c("--line-soft")}`}}>
+      <CritSection title="Strong alignment" count={CRIT.great.length} rows={CRIT.great} Marker={MarkGreat} onProjects={onProjects}/>
+      <CritSection title="Related evidence" count={CRIT.mid.length} rows={CRIT.mid} Marker={MarkMid} onProjects={onProjects} mid/>
+      <CritSection title="Not demonstrated" count={CRIT.dev.length} rows={CRIT.dev} Marker={MarkDev} muted onProjects={onProjects}/>
     </div>
-    <div style={{position:"relative",display:"inline-block",marginTop:14}} onMouseEnter={()=>setElig(true)} onMouseLeave={()=>setElig(false)}>
-      <div style={{display:"inline-flex",alignItems:"center",gap:8,padding:"9px 15px",borderRadius:999,background:c("--signal-soft"),color:c("--signal"),fontSize:13.5,fontWeight:600,cursor:"default"}}><IcCheck s={14} col={c("--signal")} sw={2.6}/>Eligible · {ELIGIBLE.length} / {ELIGIBLE.length}</div>
-      {elig && <div style={{position:"absolute",top:"calc(100% + 8px)",left:0,zIndex:30,width:248,background:c("--paper"),border:`1px solid ${c("--line")}`,borderRadius:16,boxShadow:"0 10px 30px rgba(0,0,0,.12)",padding:"14px 16px",animation:"tipIn .16s ease both"}}>
-        <div style={{fontFamily:F.mono,fontSize:10,letterSpacing:"0.1em",textTransform:"uppercase",color:c("--ink-3"),marginBottom:10}}>Eligibility · {ELIGIBLE.length}/{ELIGIBLE.length}</div>
-        {ELIGIBLE.map((e,i)=>(<div key={i} style={{display:"flex",alignItems:"center",gap:10,padding:"6px 0"}}><span style={{width:18,height:18,borderRadius:9,background:c("--signal"),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><IcCheck s={11} col="#fff" sw={2.6}/></span><span style={{fontSize:13.5,color:c("--ink")}}>{e}</span></div>))}
-      </div>}
+    {/* CTA — pinned, one horizontal row */}
+    <div style={{flexShrink:0,padding:"16px 28px 22px",borderTop:`1px solid ${c("--line-soft")}`,background:c("--bg"),display:"flex",gap:12}}>
+      <TButton variant={short?"green":"white"} onClick={()=>setShort(!short)} style={{flex:"0 0 auto",height:50,padding:"0 20px",fontSize:14.5,display:"inline-flex",alignItems:"center",justifyContent:"center",gap:9}}>
+        <span style={{position:"relative",display:"inline-flex",alignItems:"center",justifyContent:"center"}}>
+          {short && <span key={"b"} style={{position:"absolute",top:"50%",left:"50%",width:18,height:18,borderRadius:"50%",border:`2px solid ${c("--signal")}`,animation:"ringBurst .5s ease-out both",pointerEvents:"none"}}/>}
+          <IcHeart s={16} col={short?"#fff":c("--ink")} f={short?"#fff":"none"} st={{animation:short?"heartPop .42s ease both":"none"}}/>
+        </span>
+        {short?"Shortlisted":"Shortlist"}
+      </TButton>
+      <TButton variant="dark" style={{flex:1,height:50,fontSize:14.5}}>Schedule interview</TButton>
     </div>
-    <div style={{height:1,background:c("--line-soft"),margin:"24px 0 0"}}/>
-    <CritSection title="Great alignment" count={CRIT.great.length} rows={CRIT.great} Marker={MarkGreat} onProjects={onProjects}/>
-    <CritSection title="Mid alignment" count={CRIT.mid.length} rows={CRIT.mid} Marker={MarkMid} onProjects={onProjects} mid/>
-    <CritSection title="Developing" count={CRIT.dev.length} rows={CRIT.dev} Marker={MarkDev} muted onProjects={onProjects}/>
-    <div style={{height:1,background:c("--line-soft"),margin:"24px 0 22px"}}/>
-    <TButton variant="dark" style={{width:"100%",height:50,fontSize:14.5}}>Schedule interview</TButton>
-    <TButton variant={short?"green":"white"} onClick={()=>setShort(!short)} style={{width:"100%",height:48,marginTop:10,fontSize:14.5,display:"inline-flex",alignItems:"center",justifyContent:"center",gap:9}}>
-      <span style={{position:"relative",display:"inline-flex",alignItems:"center",justifyContent:"center"}}>
-        {short && <span key={"b"} style={{position:"absolute",top:"50%",left:"50%",width:18,height:18,borderRadius:"50%",border:`2px solid ${c("--signal")}`,animation:"ringBurst .5s ease-out both",pointerEvents:"none"}}/>}
-        <IcHeart s={16} col={short?"#fff":c("--ink")} f={short?"#fff":"none"} st={{animation:short?"heartPop .42s ease both":"none"}}/>
-      </span>
-      {short?"Shortlisted":"Shortlist"}
-    </TButton>
-    <div style={{textAlign:"center",fontSize:13,color:c("--ink-3"),marginTop:14}}>Typically responds within a day</div>
   </div>
   );
 };
 
 /* ═══ STUDENT PANEL ═══ */
-const StudentPanel=({d})=>{
-  const pct=Math.round(OVERALL*10);
-  const coachImg=(sz)=>(<span style={{width:sz,height:sz,borderRadius:"50%",overflow:"hidden",flexShrink:0,background:c("--sunken"),display:"block"}}><img src={COACH_PHOTO} onError={e=>{e.target.onerror=null;e.target.src="images/profiles/aiden-park.png";}} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/></span>);
-  const working=["You put a number on the problem before proposing a fix","You find the one real driver, not the surface reason","You size the prize in dollars, not vibes"];
-  const add=[
-    {ic:<IcBolt s={19} f={c("--ink")}/>,t:"An AI-built workflow",s:"Ship one project where an agent or LLM does the heavy lifting."},
-    {ic:skillIcon("SQL at scale",19),t:"SQL",s:"Pull and shape the data yourself instead of asking for an export."},
-    {ic:skillIcon("Data Analysis",19),t:"A live dashboard",s:"Turn one analysis into a Looker or Tableau view people can use."},
+const StudentPanel=({d,onProjects})=>{
+  const coachImg=(sz)=>(<span style={{width:sz,height:sz,borderRadius:"50%",overflow:"hidden",flexShrink:0,background:c("--sunken"),display:"inline-block",verticalAlign:"middle"}}><img src={COACH_PHOTO} onError={e=>{e.target.onerror=null;e.target.src="images/profiles/aiden-park.png";}} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/></span>);
+  const summary="You show good judgment, explain your thinking clearly, and use AI without handing over the work.";
+  const strengths=[
+    "You back your decisions with data, not instinct alone.",
+    "You work independently and use AI to sharpen your thinking.",
   ];
-  const steps=[["Take a brief with nothing handed to you","Define the question first, before you open a spreadsheet."],["Read one messy experiment","Pick one with more than two variants and a result that isn't obvious."],["Do the data pull yourself","Write the SQL instead of asking for an export."]];
-  const Head=({children})=>(<div style={{display:"flex",gap:10,alignItems:"center",marginBottom:16}}>{coachImg(26)}<span style={{fontSize:15,fontWeight:600,color:c("--ink")}}>{children}</span></div>);
+  const improve=[
+    {title:"Communication",g:"1.2",icon:"chat",desc:"Start manager check-ins with: decision, reason, next step."},
+    {title:"Consistency",g:"0.9",icon:"chart",desc:"Move from 1.5 to 3 active days each week."},
+    {title:"Independence",g:"1.5",icon:"target",desc:"Finish one full stage before turning on “I’m stuck.”"},
+  ];
+  const Gain=({v})=>(<span style={{display:"inline-flex",alignItems:"center",gap:2,padding:"3px 9px 3px 6px",borderRadius:999,background:c("--signal-soft"),color:c("--signal"),fontSize:12.5,fontWeight:600,whiteSpace:"nowrap",verticalAlign:"middle"}}><IcUp s={12} col={c("--signal")} sw={2.4}/>{v}</span>);
   return (
-    <div className="rise" style={{background:c("--bg"),border:`1px solid ${c("--line")}`,borderRadius:c("--r-lg"),boxShadow:"0 1px 2px rgba(0,0,0,.04), 0 16px 44px rgba(0,0,0,.07)",padding:"30px 28px 28px"}}>
-      <div style={{display:"flex",alignItems:"center",gap:12}}>
-        {coachImg(44)}
-        <div><div style={{fontSize:16.5,fontWeight:600,color:c("--ink")}}>Your ZERO coach</div><div style={{fontSize:13.5,color:c("--ink-2")}}>On your Business Analyst portfolio</div></div>
+    <div className="morph" style={{background:c("--bg"),border:`1px solid ${c("--line")}`,borderRadius:c("--r-lg"),boxShadow:"0 1px 2px rgba(0,0,0,.04), 0 16px 44px rgba(0,0,0,.07)",display:"flex",flexDirection:"column",maxHeight:"calc(100vh - 48px)",overflow:"hidden"}}>
+      {/* header — golden Mastery Score, tight top padding */}
+      <div style={{flexShrink:0,padding:"6px 6px 0"}}>
+        <div style={{background:c("--sunken"),borderRadius:26,padding:"22px 20px 18px",display:"flex",flexDirection:"column",alignItems:"center"}}>
+          <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:14,color:c("--ink")}}>
+            <Laurel size={34}/>
+            <span className="head tnum" style={{fontSize:40,color:c("--ink"),lineHeight:1}}>{OVERALL.toFixed(1)}</span>
+            <Laurel flip size={34}/>
+          </div>
+          <div style={{fontSize:13,color:c("--ink-2"),marginTop:9}}>Mastery Score</div>
+        </div>
       </div>
-      <div style={{display:"flex",alignItems:"center",justifyContent:"center",gap:14,margin:"24px 0 6px",color:c("--ink")}}>
-        <Laurel/>
-        <div style={{textAlign:"center"}}><div className="head tnum" style={{fontSize:36,color:c("--ink"),lineHeight:1}}>{OVERALL.toFixed(1)}</div><div style={{fontSize:12.5,color:c("--ink-2"),marginTop:4}}>Level {LEVEL} · {TIER}</div></div>
-        <Laurel flip/>
+      {/* body — scrolls internally */}
+      <div className="noscroll" style={{flex:"1 1 auto",minHeight:0,overflowY:"auto",padding:"24px 30px 14px"}}>
+        <div style={{fontSize:16.5,fontWeight:600,color:c("--ink"),lineHeight:1.5,marginBottom:16}}>{summary}</div>
+        <div style={{display:"flex",flexDirection:"column",gap:10}}>
+          {strengths.map((s,i)=>(<div key={i} style={{display:"flex",alignItems:"flex-start",gap:11}}>
+            <span style={{marginTop:9,flexShrink:0,width:4,height:4,borderRadius:"50%",background:c("--ink-3")}}/>
+            <span style={{fontSize:14.5,color:c("--ink-2"),lineHeight:1.55,flex:1}}>{s}</span>
+          </div>))}
+        </div>
+        <div style={{display:"flex",alignItems:"baseline",gap:8,margin:"26px 0 16px"}}><span style={{fontSize:15,fontWeight:600,color:c("--ink"),letterSpacing:"-0.01em"}}>How to move up</span><span style={{fontSize:13,color:c("--ink-3")}}>{improve.length}</span></div>
+        <div style={{display:"flex",flexDirection:"column",gap:18}}>
+          {improve.map((m,i)=>(<div key={i} style={{display:"flex",gap:13}}>
+            <span style={{width:22,height:22,borderRadius:"50%",background:c("--sunken"),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,marginTop:2}}>{iconByKey(m.icon,13,c("--ink-2"))}</span>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:4}}>
+                <span style={{fontSize:15,fontWeight:600,color:c("--ink"),letterSpacing:"-0.01em"}}>{m.title}</span>
+                <Gain v={m.g}/>
+              </div>
+              <div style={{fontSize:13.5,color:c("--ink-2"),lineHeight:1.5}}>{m.desc}</div>
+            </div>
+          </div>))}
+        </div>
       </div>
-      <div style={{marginTop:16}}>
-        <div style={{height:8,borderRadius:60,background:"rgba(31,29,30,.08)",overflow:"hidden"}}><div style={{width:pct+"%",height:"100%",background:c("--signal"),borderRadius:60}}/></div>
-        <div style={{display:"flex",justifyContent:"space-between",marginTop:8,fontSize:12.5,color:c("--ink-3")}}><span>Level {LEVEL} · {TIER}</span><span>Next: Proficient</span></div>
+      {/* footer — coach attribution, pinned */}
+      <div style={{flexShrink:0,padding:"15px 28px 18px",borderTop:`1px solid ${c("--line-soft")}`,background:c("--bg"),display:"flex",alignItems:"center",gap:9}}>
+        <span style={{fontSize:13.5,color:c("--ink-3")}}>By</span>
+        {coachImg(30)}
+        <span style={{fontSize:14.5,fontWeight:600,color:c("--ink")}}>Navid</span>
+        <span style={{fontSize:13.5,color:c("--ink-3")}}>· your coach</span>
       </div>
-      <div style={{fontSize:14.5,color:c("--ink-2"),lineHeight:1.7,marginTop:18}}>You're at 8.7, and your data work is genuinely strong. The one thing standing between you and Proficient is open-ended work — briefs with no data to start from.</div>
-      <div style={{marginTop:18,padding:"16px 18px",borderRadius:16,background:c("--signal-soft")}}>
-        <div style={{fontFamily:F.mono,fontSize:10.5,letterSpacing:"0.08em",textTransform:"uppercase",color:c("--signal"),marginBottom:7}}>Start here</div>
-        <div style={{fontSize:14.5,color:c("--ink"),lineHeight:1.6}}>Get comfortable with <b>open-ended briefs</b>. It's the single biggest lever you have right now.</div>
-      </div>
-      <div style={{height:1,background:c("--line-soft"),margin:"22px 0"}}/>
-      <Head>What's working</Head>
-      <div style={{display:"flex",flexDirection:"column",gap:12}}>{working.map((n,i)=>(<div key={i} style={{display:"flex",alignItems:"flex-start",gap:12}}><span style={{marginTop:1,flexShrink:0}}><MarkGreat/></span><span style={{fontSize:14.5,color:c("--ink"),lineHeight:1.5}}>{n}</span></div>))}</div>
-      <div style={{height:1,background:c("--line-soft"),margin:"22px 0"}}/>
-      <Head>Add these to stand out</Head>
-      <div style={{display:"flex",flexDirection:"column",gap:16}}>{add.map((a,i)=>(<div key={i} style={{display:"flex",gap:13,alignItems:"flex-start"}}><span style={{width:36,height:36,borderRadius:11,background:c("--sunken"),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>{a.ic}</span><div><div style={{fontSize:14.5,fontWeight:600,color:c("--ink")}}>{a.t}</div><div style={{fontSize:13,color:c("--ink-2"),marginTop:2,lineHeight:1.55}}>{a.s}</div></div></div>))}</div>
-      <div style={{height:1,background:c("--line-soft"),margin:"22px 0"}}/>
-      <Head>To reach Proficient</Head>
-      <div style={{display:"flex",flexDirection:"column",gap:16}}>{steps.map(([t,s],i)=>(<div key={i} style={{display:"flex",gap:13,alignItems:"flex-start"}}><span style={{width:24,height:24,borderRadius:"50%",background:c("--ink"),color:"#fff",fontFamily:F.mono,fontSize:12,fontWeight:600,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>{i+1}</span><div><div style={{fontSize:14.5,fontWeight:600,color:c("--ink")}}>{t}</div><div style={{fontSize:13,color:c("--ink-2"),marginTop:2,lineHeight:1.55}}>{s}</div></div></div>))}</div>
-      <TButton variant="dark" style={{width:"100%",height:50,marginTop:26,fontSize:14.5,display:"inline-flex",alignItems:"center",justifyContent:"center",gap:8}}><IcBolt s={16} f="#fff"/>Continue training</TButton>
     </div>
   );
 };
@@ -580,19 +638,23 @@ const ToolProjectsPopup=({tool,onClose,onOpen})=>{
   useEffect(()=>{ const h=e=>e.key==="Escape"&&onClose(); window.addEventListener("keydown",h); return ()=>window.removeEventListener("keydown",h); },[]);
   if(!tool) return null;
   return (
-    <div onClick={onClose} style={{position:"fixed",inset:0,zIndex:9998,background:"rgba(0,0,0,.42)",display:"flex",alignItems:"center",justifyContent:"center",padding:24}}>
-      <div onClick={e=>e.stopPropagation()} className="rise" style={{width:"min(92vw,500px)",maxHeight:"80vh",background:c("--paper"),borderRadius:c("--r-lg"),border:`1px solid ${c("--line-soft")}`,overflow:"hidden",display:"flex",flexDirection:"column"}}>
+    <div onClick={onClose} style={{position:"fixed",inset:0,zIndex:9998,background:"rgba(0,0,0,.42)",backdropFilter:"blur(6px)",WebkitBackdropFilter:"blur(6px)",display:"flex",alignItems:"center",justifyContent:"center",padding:24,animation:"overlayIn .32s var(--ease-apple) both"}}>
+      <div onClick={e=>e.stopPropagation()} className="pop" style={{width:"min(92vw,500px)",maxHeight:"80vh",background:c("--paper"),borderRadius:c("--r-lg"),border:`1px solid ${c("--line-soft")}`,overflow:"hidden",display:"flex",flexDirection:"column"}}>
         <div style={{display:"flex",alignItems:"center",gap:14,padding:"22px 24px",borderBottom:`1px solid ${c("--line-soft")}`}}>
           <div style={{width:44,height:44,borderRadius:12,border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>{tool.iconNode||<Logo src={tool.logo} size={24}/>}</div>
           <div style={{flex:1}}><div style={{fontSize:17,fontWeight:600,color:c("--ink")}}>{tool.name}</div><div style={{fontSize:13,color:c("--ink-2"),marginTop:2}}>{tool.sub||`Used in ${tool.projects.length} project${tool.projects.length>1?"s":""}`}</div></div>
           <button aria-label="Close" onClick={onClose} className="lift" style={{width:32,height:32,borderRadius:"50%",border:`1px solid ${c("--line-soft")}`,background:c("--paper"),display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><IcX s={14} col={c("--ink")}/></button>
         </div>
         <div className="noscroll" style={{overflow:"auto",padding:"10px 14px 16px"}}>
-          {tool.projects.map((p,i)=>(<div key={i} className="lift" onClick={()=>{const proj=DATA.scenarios.find(s=>s.company===p.company&&(SCORE[s.id]||{}).short===p.short); if(proj&&onOpen){onClose();onOpen(proj,"Review");}}} style={{display:"flex",alignItems:"center",gap:14,padding:"13px 12px",borderRadius:12,cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
-            <div style={{width:36,height:36,borderRadius:10,border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Logo src={p.logo} size={19}/></div>
-            <div style={{flex:1}}><div style={{fontSize:14.5,fontWeight:500,color:c("--ink")}}>{p.short}</div><div style={{fontSize:12.5,color:c("--ink-3"),marginTop:1}}>{p.company}</div></div>
+          {tool.projects.map((p,i)=>{const proj=DATA.scenarios.find(s=>s.id===p.id)||DATA.scenarios.find(s=>s.company===p.company&&(SCORE[s.id]||{}).short===p.short); return (
+            <div key={i} className="lift" onClick={()=>{if(proj&&onOpen){onClose();onOpen(proj,"Review");}}} style={{display:"flex",alignItems:"center",gap:14,padding:"10px 12px",borderRadius:14,cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+            <div style={{width:112,flexShrink:0,position:"relative",aspectRatio:"16/11",borderRadius:12,overflow:"hidden",border:`1px solid ${c("--line-soft")}`,background:proj?PRES_GRADS[proj.id%PRES_GRADS.length]:c("--sunken")}}>
+              {proj && <img src={PRESENTERS[proj.id%PRESENTERS.length]} alt="" onError={e=>{e.target.onerror=null;e.target.src="images/profiles/dhruv-profile.png";}} style={{position:"absolute",inset:0,width:"100%",height:"100%",objectFit:"cover"}}/>}
+              <span style={{position:"absolute",right:6,bottom:6,width:20,height:20,borderRadius:"50%",background:"rgba(28,27,29,.74)",backdropFilter:"blur(2px)",display:"flex",alignItems:"center",justifyContent:"center"}}><IcPlay s={8} f="#fff"/></span>
+            </div>
+            <div style={{flex:1,minWidth:0}}><div style={{fontSize:14.5,fontWeight:600,color:c("--ink"),lineHeight:1.25}}>{p.short}</div><div style={{display:"flex",alignItems:"center",gap:7,marginTop:4}}><Logo src={p.logo} size={15} rad={4}/><span style={{fontSize:12.5,color:c("--ink-3")}}>{p.company}</span></div></div>
             <IcArrowR s={15} col={c("--ink-3")}/>
-          </div>))}
+          </div>);})}
         </div>
       </div>
     </div>
@@ -611,11 +673,37 @@ const ListRow=({project,onOpen})=>{
           <span style={{display:"inline-flex",alignItems:"center",gap:6,background:c("--sunken"),borderRadius:999,padding:"5px 11px",fontSize:12.5}}><IcStar s={11} f="#1F1D1E"/><span className="head tnum" style={{color:c("--ink")}}>{rating.toFixed(1)}</span></span>
         </div>
         <h3 className="head" style={{fontSize:19,color:c("--ink"),lineHeight:1.25}}>{s.short}</h3>
-        <div style={{fontSize:14,color:c("--ink-2"),lineHeight:1.5,display:"-webkit-box",WebkitLineClamp:3,WebkitBoxOrient:"vertical",overflow:"hidden"}}>{s.desc||project.brief}</div>
+        <div style={{fontSize:14,color:c("--ink-2"),lineHeight:1.5}}>{s.desc||project.brief}</div>
         <div style={{display:"flex",alignItems:"center",gap:16,marginTop:2}}>
           <span style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:13,color:c("--ink-2")}}><IcPlay s={12} f={c("--ink-2")}/>4:12</span>
           <span style={{display:"inline-flex",alignItems:"center",gap:6,fontSize:13,color:c("--ink-2")}}><IcDoc s={13} col={c("--ink-2")}/>{project.deliverables.length} files</span>
           <div style={{marginLeft:"auto"}}><LogoStack items={tools} size={24} max={5}/></div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* ═══ ALL-TOOLS POPUP ═══ */
+const AllToolsPopup=({onClose,onPick})=>{
+  useEffect(()=>{ const h=e=>e.key==="Escape"&&onClose(); window.addEventListener("keydown",h); return ()=>window.removeEventListener("keydown",h); },[]);
+  return (
+    <div onClick={onClose} style={{position:"fixed",inset:0,zIndex:9998,background:"rgba(0,0,0,.42)",backdropFilter:"blur(6px)",WebkitBackdropFilter:"blur(6px)",display:"flex",alignItems:"center",justifyContent:"center",padding:24,animation:"overlayIn .32s var(--ease-apple) both"}}>
+      <div onClick={e=>e.stopPropagation()} className="pop" style={{width:"min(92vw,500px)",maxHeight:"80vh",background:c("--paper"),borderRadius:c("--r-lg"),border:`1px solid ${c("--line-soft")}`,overflow:"hidden",display:"flex",flexDirection:"column"}}>
+        <div style={{display:"flex",alignItems:"center",gap:14,padding:"22px 24px",borderBottom:`1px solid ${c("--line-soft")}`}}>
+          <div style={{width:44,height:44,borderRadius:12,background:c("--sunken"),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><IcGear s={22} col={c("--ink")}/></div>
+          <div style={{flex:1}}><div style={{fontSize:17,fontWeight:600,color:c("--ink")}}>Tool efficiency</div><div style={{fontSize:13,color:c("--ink-2"),marginTop:2}}>{TOOLS_RATED.length} tools across her work</div></div>
+          <button aria-label="Close" onClick={onClose} className="lift" style={{width:32,height:32,borderRadius:"50%",border:`1px solid ${c("--line-soft")}`,background:c("--paper"),display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><IcX s={14} col={c("--ink")}/></button>
+        </div>
+        <div className="noscroll" style={{overflow:"auto",padding:"10px 14px 16px"}}>
+          {TOOLS_RATED.map((t,i)=>{const projs=projFromIds(t.ids); return (
+            <div key={i} className="lift" onClick={()=>onPick({name:t.name,logo:t.logo,sub:`Used in ${projs.length} project${projs.length>1?"s":""}`,projects:projs})} style={{display:"flex",alignItems:"center",gap:14,padding:"13px 12px",borderRadius:12,cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+            <div style={{width:36,height:36,borderRadius:10,border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Logo src={t.logo} size={20}/></div>
+            <div style={{flex:1,minWidth:0}}><div style={{fontSize:14.5,fontWeight:500,color:c("--ink")}}>{t.name}</div><div style={{fontSize:12.5,color:c("--ink-3"),marginTop:1}}>{projs.length} project{projs.length>1?"s":""}</div></div>
+            <span style={{fontSize:12.5,fontWeight:600,color:t.badge==="Excellent"?c("--signal"):c("--ink-3"),flexShrink:0}}>{t.badge}</span>
+            <IcArrowR s={15} col={c("--ink-3")}/>
+          </div>
+          );})}
         </div>
       </div>
     </div>
@@ -628,8 +716,8 @@ const AllProjectsModal=({onClose,onOpen})=>{
   const ordered=ORDER.map(id=>DATA.scenarios.find(s=>s.id===id)).filter(Boolean);
   useEffect(()=>{ const h=e=>e.key==="Escape"&&onClose(); window.addEventListener("keydown",h); return ()=>window.removeEventListener("keydown",h); },[]);
   return (
-    <div onClick={onClose} style={{position:"fixed",inset:0,zIndex:9998,background:"rgba(0,0,0,.42)",display:"flex",alignItems:"flex-start",justifyContent:"center",padding:"40px 24px"}}>
-      <div onClick={e=>e.stopPropagation()} className="rise" style={{width:"min(94vw,1120px)",maxHeight:"90vh",background:c("--paper"),borderRadius:c("--r-lg"),border:`1px solid ${c("--line-soft")}`,display:"flex",flexDirection:"column",overflow:"hidden"}}>
+    <div onClick={onClose} style={{position:"fixed",inset:0,zIndex:9998,background:"rgba(0,0,0,.42)",backdropFilter:"blur(6px)",WebkitBackdropFilter:"blur(6px)",display:"flex",alignItems:"flex-start",justifyContent:"center",padding:"40px 24px",animation:"overlayIn .32s var(--ease-apple) both"}}>
+      <div onClick={e=>e.stopPropagation()} className="pop" style={{width:"min(94vw,1120px)",maxHeight:"90vh",background:c("--paper"),borderRadius:c("--r-lg"),border:`1px solid ${c("--line-soft")}`,display:"flex",flexDirection:"column",overflow:"hidden"}}>
         <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"22px 26px",borderBottom:`1px solid ${c("--line-soft")}`}}>
           <div style={{display:"flex",alignItems:"baseline",gap:11}}><span className="head" style={{fontSize:24,color:c("--ink")}}>All projects</span><span style={{fontSize:15,color:c("--ink-3")}}>{ordered.length}</span></div>
           <div style={{display:"flex",alignItems:"center",gap:12}}>
@@ -655,6 +743,23 @@ const AllProjectsModal=({onClose,onOpen})=>{
   );
 };
 
+/* ═══ INTRO VIDEO MODAL ═══ */
+const IntroModal=({d,onClose})=>(
+  <div onClick={onClose} style={{position:"fixed",inset:0,zIndex:500,background:"rgba(20,18,19,.55)",backdropFilter:"blur(6px)",WebkitBackdropFilter:"blur(6px)",display:"flex",alignItems:"center",justifyContent:"center",padding:24,animation:"overlayIn .32s var(--ease-apple) both"}}>
+    <div onClick={e=>e.stopPropagation()} className="pop" style={{width:"min(680px,100%)",background:c("--paper"),borderRadius:26,overflow:"hidden",boxShadow:"0 30px 90px rgba(0,0,0,.4)"}}>
+      <div style={{position:"relative",aspectRatio:"16/9",background:"linear-gradient(140deg,#17181a,#2c2d31)",display:"flex",alignItems:"center",justifyContent:"center"}}>
+        <span className="lift" style={{width:78,height:78,borderRadius:"50%",background:"rgba(255,255,255,.14)",border:"1px solid rgba(255,255,255,.55)",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><IcPlay s={28} f="#fff"/></span>
+        <button onClick={onClose} aria-label="Close" style={{position:"absolute",top:16,right:16,width:36,height:36,borderRadius:"50%",background:"rgba(0,0,0,.42)",border:"none",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}}><IcX s={16} col="#fff"/></button>
+        <div style={{position:"absolute",left:18,bottom:16,fontFamily:F.mono,fontSize:11,letterSpacing:".08em",textTransform:"uppercase",color:"rgba(255,255,255,.8)"}}>Intro · 0:48</div>
+      </div>
+      <div style={{padding:"18px 22px 22px",display:"flex",alignItems:"center",gap:13}}>
+        <span style={{width:44,height:44,borderRadius:"50%",overflow:"hidden",flexShrink:0,background:c("--sunken")}}>{PHOTO&&<img src={PHOTO} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>}</span>
+        <div><div style={{fontSize:16,fontWeight:600,color:c("--ink")}}>{d.candidate.name}'s intro</div><div style={{fontSize:13.5,color:c("--ink-2")}}>A quick hello and how she works</div></div>
+      </div>
+    </div>
+  </div>
+);
+
 /* ═══ APP ═══ */
 function App(){
   const d=DATA;
@@ -662,49 +767,59 @@ function App(){
   const [view,setView]=useState("recruiter");
   const [allOpen,setAllOpen]=useState(false);
   const [toolPopup,setToolPopup]=useState(null);
+  const [toolsAllOpen,setToolsAllOpen]=useState(false);
+  const [introOpen,setIntroOpen]=useState(false);
   const [,setTick]=useState(0); const bump=()=>setTick(t=>t+1);
   const railRef=useRef(null);
+  const [railNav,setRailNav]=useState({l:false,r:true});
+  const updateRail=()=>{ const el=railRef.current; if(!el) return; setRailNav({l:el.scrollLeft>4, r:el.scrollLeft+el.clientWidth < el.scrollWidth-4}); };
+  const skillRef=useRef(null);
+  const [skillNav,setSkillNav]=useState({l:false,r:true});
+  const updateSkill=()=>{ const el=skillRef.current; if(!el) return; setSkillNav({l:el.scrollLeft>4, r:el.scrollLeft+el.clientWidth < el.scrollWidth-4}); };
+  const edgeMask=(n)=>`linear-gradient(90deg, ${n.l?"transparent 0, #000 46px":"#000 0"}, ${n.r?"#000 calc(100% - 56px), transparent 100%":"#000 100%"})`;
+  useEffect(()=>{ updateRail(); updateSkill(); const on=()=>{updateRail();updateSkill();}; window.addEventListener("resize",on); return ()=>window.removeEventListener("resize",on); },[]);
   const initials=d.candidate.name.split(" ").map(w=>w[0]).join("");
   const ordered=ORDER.map(id=>d.scenarios.find(s=>s.id===id)).filter(Boolean);
   const navItems=[{key:"progress",label:"Progress",Ic:IcTrend},{key:"training",label:"Training",Ic:IcBook},{key:"recruitment",label:"Recruitment",Ic:IcUsers,active:true}];
 
   return (
     <div style={{minHeight:"100vh",background:c("--canvas")}}>
-      {/* floating view toggle (no top bar / branding) */}
-      <div style={{position:"sticky",top:0,zIndex:100,background:"var(--canvas)"}}>
-        <div style={{maxWidth:c("--content-w"),margin:"0 auto",padding:"16px 48px 8px",display:"flex",justifyContent:"flex-end"}}>
-          <div style={{background:c("--sunken"),borderRadius:999,padding:4,display:"flex",gap:2,border:`1px solid ${c("--line-soft")}`}}>
-            {[["recruiter","Recruiter"],["student","Student"]].map(([k,l])=>(
-              <button key={k} onClick={()=>setView(k)} aria-label={l} className="lift" style={{padding:"7px 17px",borderRadius:999,border:"none",cursor:"pointer",background:view===k?c("--paper"):"transparent",color:view===k?c("--ink"):c("--ink-3"),fontSize:13,fontWeight:600}}>{l}</button>
-            ))}
-          </div>
-        </div>
+      {/* floating view toggle — bottom-right, above the coach pill */}
+      <div style={{position:"fixed",bottom:84,right:28,zIndex:400,background:c("--paper"),borderRadius:999,padding:4,display:"flex",gap:3,border:`1px solid ${c("--line-soft")}`,boxShadow:"0 8px 30px rgba(0,0,0,.15)"}}>
+        {[["recruiter","Recruiter"],["student","Student"]].map(([k,l])=>(
+          <button key={k} onClick={()=>setView(k)} aria-label={l} className="lift" style={{padding:"8px 22px",borderRadius:999,border:"none",cursor:"pointer",background:view===k?c("--ink"):"transparent",color:view===k?"#fff":c("--ink-2"),fontSize:13,fontWeight:600}}>{l}</button>
+        ))}
       </div>
 
       {/* CONTENT */}
-      <div style={{maxWidth:c("--content-w"),margin:"0 auto",padding:"12px 48px 120px",display:"flex",gap:72,alignItems:"flex-start"}}>
+      <div style={{maxWidth:c("--content-w"),margin:"0 auto",padding:"52px 48px 130px",display:"flex",gap:56,alignItems:"flex-start"}}>
           {/* LEFT */}
           <main className="rise" style={{flex:"1 1 auto",minWidth:0,maxWidth:812}}>
-            {/* HEADER */}
-            <div style={{display:"flex",gap:22,alignItems:"center"}}>
-              <div style={{width:88,height:88,borderRadius:"50%",background:c("--sunken"),display:"flex",alignItems:"center",justifyContent:"center",fontFamily:F.head,fontSize:26,color:c("--ink-2"),flexShrink:0,overflow:"hidden"}}>{PHOTO?<img src={PHOTO} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:initials}</div>
+            {/* HEADER — story-ring avatar (opens intro) · name + tagged subtext · score pill right */}
+            <div style={{display:"flex",gap:24,alignItems:"center"}}>
+              <button onClick={()=>setIntroOpen(true)} title="Watch Chloe's intro" className="lift" style={{flexShrink:0,position:"relative",width:92,height:92,padding:0,border:"none",background:"none",cursor:"pointer",lineHeight:0}}>
+                <span style={{position:"absolute",inset:0,borderRadius:"50%",background:"conic-gradient(from 0deg, #8FE0A3, #D9FB7A, #49BA61, #2E9A48, #8FE0A3)",animation:"spinRing 5.5s linear infinite"}}/>
+                <span style={{position:"absolute",inset:3,borderRadius:"50%",background:c("--canvas")}}/>
+                <span style={{position:"absolute",inset:6,borderRadius:"50%",overflow:"hidden",background:c("--sunken"),display:"flex",alignItems:"center",justifyContent:"center",fontFamily:F.head,fontSize:24,color:c("--ink-2")}}>{PHOTO?<img src={PHOTO} alt="" style={{width:"100%",height:"100%",objectFit:"cover"}}/>:initials}</span>
+                <span style={{position:"absolute",right:2,bottom:2,width:30,height:30,borderRadius:"50%",background:"rgba(30,29,31,0.78)",backdropFilter:"blur(3px)",WebkitBackdropFilter:"blur(3px)",border:`2.5px solid ${c("--canvas")}`,display:"flex",alignItems:"center",justifyContent:"center",zIndex:2,boxShadow:"0 4px 14px rgba(0,0,0,.2)"}}><svg width="11" height="11" viewBox="0 0 24 24" style={{marginLeft:1.5}}><path d="M8 6l10 6-10 6z" fill="#fff" stroke="#fff" strokeWidth="2.8" strokeLinejoin="round" strokeLinecap="round"/></svg></span>
+              </button>
               <div style={{flex:1,minWidth:0}}>
-                <h1 className="head" style={{fontSize:38,color:c("--ink"),lineHeight:1.05}}>{d.candidate.name}</h1>
-                <div style={{fontSize:15,color:c("--ink-2"),marginTop:7}}>Business Analyst · {d.candidate.location}</div>
+                <h1 className="head" style={{fontSize:37,color:c("--ink"),lineHeight:1.05}}>{d.candidate.name}</h1>
+                <div style={{display:"flex",alignItems:"center",gap:14,marginTop:10,flexWrap:"wrap"}}>
+                  <span style={{display:"inline-flex",alignItems:"center",gap:7,fontSize:15,color:c("--ink-2")}}><IcBag s={15} col={c("--ink-3")}/>Business Analyst</span>
+                  <span style={{width:3,height:3,borderRadius:"50%",background:c("--ink-3")}}/>
+                  <span style={{display:"inline-flex",alignItems:"center",gap:7,fontSize:15,color:c("--ink-2")}}><IcPin s={15} col={c("--ink-3")}/>{d.candidate.location}</span>
+                </div>
               </div>
-              {/* rating — top-right corner with star */}
-              {view==="recruiter" && <div style={{flexShrink:0,alignSelf:"flex-start",display:"inline-flex",alignItems:"center",gap:13,padding:"10px 20px",borderRadius:999,border:`1px solid ${c("--line")}`}}>
-                <Laurel size={28}/>
-                <span className="head tnum" style={{fontSize:21,color:c("--ink"),lineHeight:1}}>{OVERALL.toFixed(1)}</span>
-                <Laurel flip size={28}/>
+              {/* score pill — right, recruiter only (student sees Mastery Score in the coach panel) */}
+              {view==="recruiter" && <div style={{flexShrink:0,alignSelf:"center",display:"inline-flex",alignItems:"center",gap:13,padding:"10px 20px",borderRadius:999,border:`1px solid ${c("--line")}`}} title={`Overall ${OVERALL.toFixed(1)} · Level ${LEVEL} · ${TIER}`}>
+                <Laurel size={26}/>
+                <span className="head tnum" style={{fontSize:22,color:c("--ink"),lineHeight:1}}>{OVERALL.toFixed(1)}</span>
+                <Laurel flip size={26}/>
               </div>}
             </div>
-            {/* ABOUT + intro video */}
-            <div style={{marginTop:24,fontSize:16,color:c("--ink-2"),lineHeight:1.7}}>{d.howTheyWork.intro}</div>
-            <TButton variant="white" style={{marginTop:18,display:"inline-flex",alignItems:"center",gap:12,padding:"9px 9px 9px 18px"}}>
-              <span style={{fontSize:14,fontWeight:600,color:c("--ink")}}>Watch Chloe's intro</span>
-              <span style={{width:30,height:30,borderRadius:"50%",background:c("--ink"),display:"flex",alignItems:"center",justifyContent:"center"}}><IcPlay s={12} f="#fff"/></span>
-            </TButton>
+            {/* ABOUT — tightened so projects sit higher */}
+            <div style={{marginTop:18,fontSize:15.5,color:c("--ink-2"),lineHeight:1.65}}>{d.howTheyWork.intro}</div>
 
             <Divider/>
 
@@ -712,40 +827,75 @@ function App(){
             <section>
               <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:26}}>
                 <div style={{display:"flex",alignItems:"baseline",gap:12}}><SecHead>Projects</SecHead><span style={{fontSize:16,color:c("--ink-3")}}>{ordered.length}</span></div>
-                <button onClick={()=>setAllOpen(true)} className="lift" style={{display:"inline-flex",alignItems:"center",gap:7,padding:"9px 17px",borderRadius:999,border:`1px solid ${c("--line")}`,background:"transparent",fontSize:14,fontWeight:600,color:c("--ink"),cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>See all <IcArrowR s={15} col={c("--ink")}/></button>
+                <button onClick={()=>setAllOpen(true)} className="lift" style={{display:"inline-flex",alignItems:"center",gap:6,padding:"9px 13px 9px 18px",borderRadius:999,border:`1px solid ${c("--line")}`,background:"transparent",fontSize:14,fontWeight:600,color:c("--ink"),cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>See all <IcArrowR s={15} col={c("--ink")}/></button>
               </div>
-              <div ref={railRef} className="noscroll" style={{display:"flex",gap:28,overflowX:"auto",scrollSnapType:"x mandatory",padding:"4px 2px 14px",alignItems:"stretch",WebkitMaskImage:"linear-gradient(90deg,#000 0,#000 calc(100% - 64px),transparent 100%)",maskImage:"linear-gradient(90deg,#000 0,#000 calc(100% - 64px),transparent 100%)"}}>
-                {ordered.map(p=><ProjectCard key={p.id} project={p} onOpen={(pr,t)=>setModal({project:pr,tab:t})}/>)}
-              </div>
-              <div style={{display:"flex",justifyContent:"flex-end",gap:12,marginTop:28}}>
-                <button aria-label="Previous" onClick={()=>railRef.current?.scrollBy({left:-388,behavior:"smooth"})} className="lift" style={{width:44,height:44,borderRadius:"50%",border:`1px solid ${c("--line")}`,background:"transparent",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background="transparent"}><IcArrowL s={17} col={c("--ink")}/></button>
-                <button aria-label="Next" onClick={()=>railRef.current?.scrollBy({left:388,behavior:"smooth"})} className="lift" style={{width:44,height:44,borderRadius:"50%",border:`1px solid ${c("--line")}`,background:"transparent",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background="transparent"}><IcArrowR s={17} col={c("--ink")}/></button>
+              <div style={{position:"relative"}}>
+                <div ref={railRef} onScroll={updateRail} className="noscroll" style={{display:"flex",gap:28,overflowX:"auto",scrollSnapType:"x mandatory",padding:"4px 2px 14px",alignItems:"stretch",WebkitMaskImage:edgeMask(railNav),maskImage:edgeMask(railNav)}}>
+                  {ordered.map(p=><ProjectCard key={p.id} project={p} onOpen={(pr,t)=>setModal({project:pr,tab:t})}/>)}
+                </div>
+                {railNav.l && <button aria-label="Previous" onClick={()=>railRef.current?.scrollBy({left:-388,behavior:"smooth"})} style={{position:"absolute",left:-38,top:"46%",transform:"translateY(-50%)",width:34,height:34,borderRadius:"50%",border:"none",background:"transparent",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",zIndex:5}} onMouseEnter={e=>e.currentTarget.firstChild.style.opacity=1} onMouseLeave={e=>e.currentTarget.firstChild.style.opacity=.55}><span style={{display:"flex",opacity:.55,transition:"opacity .15s"}}><IcArrowL s={20} col={c("--ink")} sw={2.2}/></span></button>}
+                {railNav.r && <button aria-label="Next" onClick={()=>railRef.current?.scrollBy({left:388,behavior:"smooth"})} style={{position:"absolute",right:-16,top:"46%",transform:"translateY(-50%)",width:34,height:34,borderRadius:"50%",border:"none",background:"transparent",display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",zIndex:5}} onMouseEnter={e=>e.currentTarget.firstChild.style.opacity=1} onMouseLeave={e=>e.currentTarget.firstChild.style.opacity=.55}><span style={{display:"flex",opacity:.55,transition:"opacity .15s"}}><IcArrowR s={20} col={c("--ink")} sw={2.2}/></span></button>}
               </div>
             </section>
 
             <Divider/>
 
-            {/* SKILLS — grouped by capability; tag word only, tap for projects */}
+            {/* SKILLS — horizontal carousel of capability blocks + Tool Efficiency */}
             <section>
-              <div style={{display:"flex",alignItems:"baseline",gap:12,marginBottom:8}}><SecHead>Skills</SecHead><span style={{fontSize:16,color:c("--ink-3")}}>{SKILL_COUNT}</span></div>
-              <div style={{fontSize:14,color:c("--ink-2"),marginBottom:30}}>Grouped by capability. Tap any skill to see the projects it showed up in.</div>
-              <div style={{display:"flex",flexDirection:"column",gap:34}}>
+              <div style={{display:"flex",alignItems:"baseline",gap:12,marginBottom:22}}><SecHead>Skills</SecHead><span style={{fontSize:16,color:c("--ink-3")}}>{SKILL_COUNT}</span></div>
+              <div ref={skillRef} onScroll={updateSkill} className="noscroll" style={{display:"flex",gap:18,overflowX:"auto",scrollSnapType:"x mandatory",padding:"4px 2px 14px",WebkitMaskImage:edgeMask(skillNav),maskImage:edgeMask(skillNav)}}>
                 {SKILL_GROUPS.map((g,gi)=>(
-                  <div key={gi}>
-                    <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:15}}><span style={{fontFamily:F.mono,fontSize:11,letterSpacing:"0.1em",textTransform:"uppercase",color:c("--ink-3")}}>{g.cat}</span><span style={{fontFamily:F.mono,fontSize:11,color:c("--ink-3")}}>{g.items.length}</span></div>
-                    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(216px,1fr))",gap:14}}>
+                  <React.Fragment key={gi}>
+                  <div style={{flex:"0 0 auto",width:340,scrollSnapAlign:"start",border:`1px solid ${c("--line-soft")}`,borderRadius:22,background:c("--paper"),padding:"20px 20px 12px",display:"flex",flexDirection:"column"}}>
+                    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}>
+                      <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}>
+                        <span style={{width:38,height:38,borderRadius:11,background:c("--sunken"),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}>{iconByKey(g.icon,20)}</span>
+                        <span style={{fontSize:16,fontWeight:600,color:c("--ink")}}>{g.cat}</span>
+                      </div>
+                      <span style={{flexShrink:0,fontSize:12.5,fontWeight:600,padding:"5px 12px",borderRadius:999,...badgeStyle(g.overall)}}>{g.overall}</span>
+                    </div>
+                    <div style={{height:1,background:c("--line-soft"),margin:"16px 0 4px"}}/>
+                    <div style={{display:"flex",flexDirection:"column"}}>
                       {g.items.map((sk,i)=>{const projs=projFromIds(sk.ids); const has=projs.length>0; return (
-                        <div key={i} className="lift" onClick={has?()=>setToolPopup({name:sk.name,iconNode:iconByKey(sk.icon,24),sub:`Shown in ${projs.length} project${projs.length>1?"s":""}`,projects:projs}):undefined} style={{border:`1px solid ${c("--line-soft")}`,borderRadius:20,background:c("--paper"),padding:"18px 18px 15px",cursor:has?"pointer":"default",display:"flex",flexDirection:"column"}} onMouseEnter={e=>{if(has){e.currentTarget.style.borderColor=c("--line");e.currentTarget.style.transform="translateY(-3px)";}}} onMouseLeave={e=>{e.currentTarget.style.borderColor=c("--line-soft");e.currentTarget.style.transform="none";}}>
-                          <div style={{width:44,height:44,borderRadius:12,background:c("--sunken"),display:"flex",alignItems:"center",justifyContent:"center",marginBottom:14}}>{iconByKey(sk.icon,22)}</div>
-                          <div style={{fontSize:15,fontWeight:600,color:c("--ink"),lineHeight:1.3,marginBottom:11,minHeight:39}}>{sk.name}</div>
-                          <span style={{alignSelf:"flex-start",fontSize:12.5,fontWeight:600,padding:"5px 12px",borderRadius:999,...badgeStyle(sk.badge)}}>{sk.badge}</span>
-                          <div style={{marginTop:14,paddingTop:13,borderTop:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                            {has ? <><div style={{display:"flex"}}>{projs.slice(0,3).map((p,k)=><div key={k} style={{width:22,height:22,borderRadius:"50%",background:c("--paper"),border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",marginLeft:k?-7:0}}><Logo src={p.logo} size={12}/></div>)}</div><span style={{fontSize:12,color:c("--ink-3")}}>{projs.length} project{projs.length>1?"s":""}</span></> : <span style={{fontSize:12.5,color:c("--ink-3")}}>Not yet shown</span>}
-                          </div>
+                        <div key={i} className="lift" onClick={has?()=>setToolPopup({name:sk.name,iconNode:iconByKey(sk.icon,24),sub:`Shown in ${projs.length} project${projs.length>1?"s":""}`,projects:projs}):undefined} style={{display:"flex",alignItems:"center",gap:11,padding:"11px 8px",margin:"0 -8px",borderRadius:10,cursor:has?"pointer":"default"}} onMouseEnter={e=>{if(has)e.currentTarget.style.background=c("--sunken");}} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+                          <span style={{color:c("--ink-2"),flexShrink:0,display:"flex"}}>{iconByKey(sk.icon,17,c("--ink-2"))}</span>
+                          <span style={{fontSize:14.5,color:c("--ink"),flex:1,minWidth:0}}>{sk.name}</span>
+                          <span style={{fontSize:12.5,fontWeight:600,color:sk.badge==="Excellent"?c("--signal"):c("--ink-3"),flexShrink:0}}>{sk.badge}</span>
+                          {has && <span style={{flexShrink:0,display:"flex"}}><IcArrowR s={14} col={c("--ink-3")}/></span>}
                         </div>
                       );})}
                     </div>
                   </div>
+                  {gi===0 && (
+                  /* Tool Efficiency — second card */
+                  <div style={{flex:"0 0 auto",width:340,scrollSnapAlign:"start",border:`1px solid ${c("--line-soft")}`,borderRadius:22,background:c("--paper"),padding:"20px 20px 12px",display:"flex",flexDirection:"column"}}>
+                    <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12}}>
+                      <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}>
+                        <span style={{width:38,height:38,borderRadius:11,background:c("--sunken"),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><IcGear s={20} col={c("--ink")}/></span>
+                        <span style={{fontSize:16,fontWeight:600,color:c("--ink")}}>Tool Efficiency</span>
+                      </div>
+                      <span style={{flexShrink:0,fontSize:12.5,fontWeight:600,padding:"5px 12px",borderRadius:999,...badgeStyle("Excellent")}}>Fluent</span>
+                    </div>
+                    <div style={{height:1,background:c("--line-soft"),margin:"16px 0 4px"}}/>
+                    <div style={{display:"flex",flexDirection:"column"}}>
+                      {TOOLS_RATED.slice(0,4).map((t,i)=>{const projs=projFromIds(t.ids); return (
+                        <div key={i} className="lift" onClick={()=>setToolPopup({name:t.name,logo:t.logo,sub:`Used in ${projs.length} project${projs.length>1?"s":""}`,projects:projs})} style={{display:"flex",alignItems:"center",gap:11,padding:"11px 8px",margin:"0 -8px",borderRadius:10,cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+                          <span style={{flexShrink:0,display:"flex"}}><Logo src={t.logo} size={18}/></span>
+                          <span style={{fontSize:14.5,color:c("--ink"),flex:1,minWidth:0}}>{t.name}</span>
+                          <span style={{fontSize:12.5,fontWeight:600,color:t.badge==="Excellent"?c("--signal"):c("--ink-3"),flexShrink:0}}>{t.badge}</span>
+                          <span style={{flexShrink:0,display:"flex"}}><IcArrowR s={14} col={c("--ink-3")}/></span>
+                        </div>
+                      );})}
+                      {TOOLS_RATED.length>4 && (
+                        <div className="lift" onClick={()=>setToolsAllOpen(true)} style={{display:"flex",alignItems:"center",gap:11,padding:"11px 8px",margin:"0 -8px",borderRadius:10,cursor:"pointer"}} onMouseEnter={e=>e.currentTarget.style.background=c("--sunken")} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+                          <span style={{fontSize:14,fontWeight:600,color:c("--ink-2")}}>Show {TOOLS_RATED.length-4} more tools</span>
+                          <span style={{marginLeft:"auto",display:"flex"}}><IcArrowR s={14} col={c("--ink-3")}/></span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  )}
+                  </React.Fragment>
                 ))}
               </div>
             </section>
@@ -754,7 +904,7 @@ function App(){
 
             {/* EXPERIENCE */}
             <section>
-              <SecHead st={{marginBottom:34}}>Experience</SecHead>
+              <div style={{display:"flex",alignItems:"baseline",gap:12,marginBottom:34}}><SecHead>Experience</SecHead><span style={{fontSize:16,color:c("--ink-3")}}>{d.experience.length}</span></div>
               <div style={{display:"flex",flexDirection:"column",gap:40}}>
                 {d.experience.map((ex,i)=>(<div key={i} style={{display:"flex",gap:22}}>
                   <div style={{width:52,height:52,borderRadius:14,border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Logo src={ex.logo} size={26}/></div>
@@ -770,7 +920,7 @@ function App(){
 
             {/* ACHIEVEMENTS */}
             <section>
-              <SecHead st={{marginBottom:34}}>Achievements & credentials</SecHead>
+              <div style={{display:"flex",alignItems:"baseline",gap:12,marginBottom:34}}><SecHead>Achievements & credentials</SecHead><span style={{fontSize:16,color:c("--ink-3")}}>{d.certificates.length}</span></div>
               <div style={{display:"flex",flexDirection:"column",gap:30}}>
                 {d.certificates.map((ct,i)=>(<div key={i} style={{display:"flex",gap:22,alignItems:"center"}}>
                   <div style={{width:52,height:52,borderRadius:14,border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Logo src={ct.logo} size={26}/></div>
@@ -783,7 +933,7 @@ function App(){
 
             {/* ACADEMICS */}
             <section>
-              <SecHead st={{marginBottom:34}}>Academics</SecHead>
+              <div style={{display:"flex",alignItems:"baseline",gap:12,marginBottom:34}}><SecHead>Academics</SecHead><span style={{fontSize:16,color:c("--ink-3")}}>{d.academics.length}</span></div>
               <div style={{display:"flex",flexDirection:"column",gap:30}}>
                 {d.academics.map((a,i)=>(<div key={i} style={{display:"flex",gap:22,alignItems:"center"}}>
                   <div style={{width:52,height:52,borderRadius:14,border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Logo src={a.logo} size={26}/></div>
@@ -795,16 +945,17 @@ function App(){
           </main>
 
           {/* RIGHT */}
-          <aside className="noscroll" style={{flex:"0 0 404px",width:404,position:"sticky",top:24,alignSelf:"flex-start",maxHeight:"calc(100vh - 40px)",overflowY:"auto"}}>
-            {view==="recruiter"?<RecruiterPanel d={d} onProjects={setToolPopup}/>:<StudentPanel d={d}/>}
+          <aside style={{flex:"0 0 404px",width:404,position:"sticky",top:24,alignSelf:"flex-start"}}>
+            {view==="recruiter"?<RecruiterPanel d={d} onProjects={setToolPopup}/>:<StudentPanel d={d} onProjects={setToolPopup}/>}
           </aside>
       </div>
 
       {allOpen && <AllProjectsModal onClose={()=>setAllOpen(false)} onOpen={(pr,t)=>setModal({project:pr,tab:t})}/>}
       {toolPopup && <ToolProjectsPopup tool={toolPopup} onClose={()=>setToolPopup(null)} onOpen={(pr,t)=>setModal({project:pr,tab:t})}/>}
+      {toolsAllOpen && <AllToolsPopup onClose={()=>setToolsAllOpen(false)} onPick={(t)=>{setToolsAllOpen(false);setToolPopup(t);}}/>}
       {modal && <ProjectModal project={modal.project} initialTab={modal.tab} onClose={()=>setModal(null)}/>}
+      {introOpen && <IntroModal d={d} onClose={()=>setIntroOpen(false)}/>}
       <CoachChat d={d}/>
-      <DebugPanel bump={bump}/>
     </div>
   );
 }
