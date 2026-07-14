@@ -98,12 +98,33 @@ const TOOL_LOGO={
 const tlogo=(t)=>TOOL_LOGO[t.name]||t.logo;
 const clogo=(company,fallback)=>COMPANY_LOGO[company]||fallback;
 const skillPct=(b)=>b==="Excellent"?95:b==="Strong"?80:b==="Good"?66:b==="Performing"?54:36;
-const SKILLS=[
-  {name:"Data Analysis",badge:"Excellent"},{name:"Metric Definition",badge:"Excellent"},
-  {name:"Problem Framing",badge:"Strong"},{name:"Spreadsheet Modeling",badge:"Strong"},
-  {name:"Data Storytelling",badge:"Strong"},{name:"Experiment Design",badge:"Good"},
-  {name:"Executive Communication",badge:"Performing"},{name:"Financial Modeling",badge:"Performing"},
-  {name:"Causal Inference",badge:"Developing"},{name:"SQL at scale",badge:"Developing"},
+const SKILL_GROUPS=[
+  {cat:"Domain skills", items:[
+    {name:"Data Analysis",badge:"Excellent",icon:"chart",ids:[1,2,4,7]},
+    {name:"Metric Definition",badge:"Excellent",icon:"target",ids:[1,4,5]},
+    {name:"Spreadsheet Modeling",badge:"Strong",icon:"grid",ids:[2,4,7]},
+    {name:"Financial Modeling",badge:"Developing",icon:"dollar",ids:[3,6]},
+  ]},
+  {cat:"Communication", items:[
+    {name:"Data storytelling",badge:"Strong",icon:"book",ids:[4,5,6]},
+    {name:"Written communication",badge:"Strong",icon:"chat",ids:[4,7]},
+    {name:"Presenting",badge:"Good",icon:"mic",ids:[5,7]},
+  ]},
+  {cat:"People skills", items:[
+    {name:"Stakeholder collaboration",badge:"Strong",icon:"users",ids:[4,6,7]},
+    {name:"Negotiation",badge:"Developing",icon:"chat",ids:[6]},
+    {name:"Interpersonal",badge:"Good",icon:"users",ids:[5,7]},
+  ]},
+  {cat:"Decision-making", items:[
+    {name:"Logical reasoning",badge:"Excellent",icon:"branch",ids:[1,2,4]},
+    {name:"Working through ambiguity",badge:"Strong",icon:"merge",ids:[6,7]},
+    {name:"Stakeholder management",badge:"Strong",icon:"target",ids:[4,7]},
+  ]},
+  {cat:"Execution", items:[
+    {name:"Prototyping",badge:"Strong",icon:"flask",ids:[2,4]},
+    {name:"Figuring things out",badge:"Strong",icon:"bulb",ids:[6,7]},
+    {name:"Shipping independently",badge:"Excellent",icon:"chart",ids:[6,7]},
+  ]},
 ];
 const TOOLS=[
   {name:"Google Sheets",logo:"https://www.google.com/s2/favicons?sz=64&domain=sheets.google.com"},
@@ -114,9 +135,19 @@ const TOOLS=[
 const projFromIds=(ids)=>ids.map(id=>{const s=DATA.scenarios.find(x=>x.id===id); return s?{company:s.company,short:(SCORE[id]||{}).short||s.title,logo:clogo(s.company,s.companyLogo)}:null;}).filter(Boolean);
 /* recruiter criteria — label + the projects that demonstrate it (mid = related projects). Derived, flagged. */
 const CRIT={
-  great:[{label:"Quantitative analysis",ids:[1,2,4,7]},{label:"Metric fluency",ids:[1,4,5]},{label:"Self-directed delivery",ids:[6,7]}],
-  mid:[{label:"Experiment design",ids:[5,4]},{label:"Executive communication",ids:[4,7,5]}],
-  dev:[{label:"SQL at scale",ids:[]},{label:"Financial modeling",ids:[3,6]}],
+  great:[
+    {label:"Quantitative analysis",line:"She puts a number on the problem before she recommends a fix. Same instinct your BA team runs on.",ids:[1,2,4,7]},
+    {label:"Metric fluency",line:"Talks in metrics, not opinions. She'd keep pace in your weekly reviews.",ids:[1,4,5]},
+    {label:"Self-directed delivery",line:"Takes an open brief and ships it without hand-holding.",ids:[6,7]},
+  ],
+  mid:[
+    {label:"Experiment design",line:"Strong on clean A/Bs. Still growing into messier, multi-variant tests.",ids:[5,4]},
+    {label:"Executive communication",line:"Clear writer. The exec-level narrative is still coming together.",ids:[4,7,5]},
+  ],
+  dev:[
+    {label:"SQL at scale",line:"Not pulling her own data yet. She'd lean on your data team early on.",ids:[]},
+    {label:"Financial modeling",line:"Early on modeling. It showed up in a couple of her projects.",ids:[3,6]},
+  ],
 };
 const ELIGIBLE=["Work authorization","Level requirement","Scenario coverage","Assessment complete"];
 /* skill → projects where demonstrated (derived, flagged) */
@@ -147,10 +178,11 @@ const IcDoc=(p)=><Ic d={["M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"
 const IcUpRight=(p)=><Ic d={["M7 17L17 7","M8 7h9v9"]} {...p}/>;
 const IcDownload=(p)=><Ic d={["M12 3v11","M7 10l5 5 5-5","M5 20h14"]} {...p}/>;
 const IcStar=(p)=><Ic d="M12 3l2.5 5.6 6 .6-4.5 4 1.3 5.9L12 21.8 6.7 19.1 8 13.2 3.5 9.2l6-.6L12 3z" f={p.f||"currentColor"} sw={0} {...p}/>;
-const skillIcon=(name,sz=18,col)=>{
-  const P={ chart:["M4 20V10","M10 20V4","M16 20v-8","M2 20h20"], target:["M12 21a9 9 0 100-18 9 9 0 000 18z","M12 16a4 4 0 100-8 4 4 0 000 8z"], branch:["M6 3v12","M18 9a3 3 0 01-3 3H9","M6 21a3 3 0 100-6 3 3 0 000 6z","M18 9a3 3 0 100-6 3 3 0 000 6z"], grid:["M4 4h16v16H4z","M4 10h16","M4 15h16","M10 4v16","M15 4v16"], book:["M4 19.5A2.5 2.5 0 016.5 17H20","M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"], flask:["M9 3h6","M10 3v6l-5.5 9.5A2 2 0 006.2 21h11.6a2 2 0 001.7-2.5L14 9V3","M7.5 15h9"], chat:["M21 15a2 2 0 01-2 2H8l-4 4V5a2 2 0 012-2h13a2 2 0 012 2z"], dollar:["M12 2v20","M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"], merge:["M6 3v12","M6 21a3 3 0 100-6 3 3 0 000 6z","M18 6a3 3 0 100-6 3 3 0 000 6z","M18 6a9 9 0 01-9 9"], db:["M12 8c4.4 0 8-1.3 8-3s-3.6-3-8-3-8 1.3-8 3 3.6 3 8 3z","M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5","M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"] }[SKILL_ICON[name]||"chart"];
-  return <Ic d={P} s={sz} col={col||c("--ink")} sw={1.6}/>;
-};
+const SKILL_PATHS={ chart:["M4 20V10","M10 20V4","M16 20v-8","M2 20h20"], target:["M12 21a9 9 0 100-18 9 9 0 000 18z","M12 16a4 4 0 100-8 4 4 0 000 8z"], branch:["M6 3v12","M18 9a3 3 0 01-3 3H9","M6 21a3 3 0 100-6 3 3 0 000 6z","M18 9a3 3 0 100-6 3 3 0 000 6z"], grid:["M4 4h16v16H4z","M4 10h16","M4 15h16","M10 4v16","M15 4v16"], book:["M4 19.5A2.5 2.5 0 016.5 17H20","M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"], flask:["M9 3h6","M10 3v6l-5.5 9.5A2 2 0 006.2 21h11.6a2 2 0 001.7-2.5L14 9V3","M7.5 15h9"], chat:["M21 15a2 2 0 01-2 2H8l-4 4V5a2 2 0 012-2h13a2 2 0 012 2z"], dollar:["M12 2v20","M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"], merge:["M6 3v12","M6 21a3 3 0 100-6 3 3 0 000 6z","M18 6a3 3 0 100-6 3 3 0 000 6z","M18 6a9 9 0 01-9 9"], db:["M12 8c4.4 0 8-1.3 8-3s-3.6-3-8-3-8 1.3-8 3 3.6 3 8 3z","M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5","M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"], users:["M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2","M9 11a4 4 0 100-8 4 4 0 000 8z","M23 21v-2a4 4 0 00-3-3.87","M16 3.13a4 4 0 010 7.75"], mic:["M12 2a3 3 0 00-3 3v6a3 3 0 006 0V5a3 3 0 00-3-3z","M19 10v1a7 7 0 01-14 0v-1","M12 18v4","M8 22h8"], bulb:["M9 18h6","M10 22h4","M12 2a7 7 0 00-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0012 2z"] };
+const iconByKey=(k,sz=18,col)=><Ic d={SKILL_PATHS[k]||SKILL_PATHS.chart} s={sz} col={col||c("--ink")} sw={1.6}/>;
+const skillIcon=(name,sz=18,col)=>iconByKey(SKILL_ICON[name]||"chart",sz,col);
+/* project-score gauge (Sanjay-provided) */
+const IcScore=({s=15,col})=>(<svg width={s} height={s} viewBox="0 0 32 32" style={{display:"block"}} aria-hidden="true"><path fill={col||c("--ink")} d="M30 20a13.85 13.85 0 0 0-2.23-7.529l-1.444 1.445A11.9 11.9 0 0 1 28 20ZM28 9.414L26.586 8l-8.567 8.567A3.95 3.95 0 0 0 16 16a4 4 0 1 0 4 4a3.95 3.95 0 0 0-.567-2.02ZM16 22a2 2 0 1 1 2-2a2 2 0 0 1-2 2m0-14a11.9 11.9 0 0 1 6.083 1.674l1.454-1.453A13.977 13.977 0 0 0 2 20h2A12.014 12.014 0 0 1 16 8"/></svg>);
 const IcBook=(p)=><Ic d={["M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z","M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"]} {...p}/>;
 const IcUsers=(p)=><Ic d={["M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2","M9 11a4 4 0 100-8 4 4 0 000 8z","M23 21v-2a4 4 0 00-3-3.87","M16 3.13a4 4 0 010 7.75"]} {...p}/>;
 const IcTrend=(p)=><Ic d={["M23 6l-9.5 9.5-5-5L1 18","M17 6h6v6"]} {...p}/>;
@@ -226,7 +258,7 @@ const TOOL_USAGE=(()=>{
   });});
   return Object.values(m).sort((a,b)=>b.projects.length-a.projects.length);
 })();
-const SKILL_COUNT=SKILLS.length, TOOL_COUNT=TOOL_USAGE.length;
+const SKILL_COUNT=SKILL_GROUPS.reduce((a,g)=>a+g.items.length,0), TOOL_COUNT=TOOL_USAGE.length;
 
 /* Flat, plain button — solid ink or outline. No gradients, no shadows. */
 const TButton=({children,variant="dark",style={},...p})=>{
@@ -290,7 +322,7 @@ const ProjectCard=({project,onOpen,grid})=>{
       <div style={{padding:14}}><PresentationVisual project={project}/></div>
       <div style={{padding:"2px 22px 20px",display:"flex",flexDirection:"column",flex:1}}>
         <div style={{display:"inline-flex",alignSelf:"flex-start",alignItems:"center",gap:7,background:c("--sunken"),borderRadius:999,padding:"6px 14px 6px 11px",marginBottom:11}}>
-          <Laurel size={15}/>
+          <IcScore s={16}/>
           <span className="head tnum" style={{fontSize:14,color:c("--ink"),lineHeight:1}}>{rating.toFixed(1)}</span>
         </div>
         <h3 className="head" style={{fontSize:19,color:c("--ink"),lineHeight:1.24,marginBottom:8}}>{s.short}</h3>
@@ -360,15 +392,12 @@ const MarkDev=()=>(<div style={{width:22,height:22,borderRadius:7,border:`2px da
 const CritSection=({title,count,rows,Marker,muted,onProjects,mid})=>(
   <div style={{marginTop:24}}>
     <div style={{display:"flex",alignItems:"baseline",gap:8,marginBottom:12}}><span style={{fontSize:15,fontWeight:600,color:c("--ink")}}>{title}</span><span style={{fontSize:13,color:c("--ink-3")}}>{count}</span></div>
-    <div style={{display:"flex",flexDirection:"column",gap:4}}>
+    <div style={{display:"flex",flexDirection:"column",gap:2}}>
       {rows.map((r,i)=>{const projs=projFromIds(r.ids); const has=projs.length>0;
-        return (<div key={i} className="lift" onClick={has?()=>onProjects({name:r.label,iconNode:<Marker/>,sub:(mid?"Related in ":"Demonstrated in ")+projs.length+" project"+(projs.length>1?"s":""),projects:projs}):undefined} style={{display:"flex",alignItems:"center",gap:13,padding:"7px 8px",margin:"0 -8px",borderRadius:10,cursor:has?"pointer":"default"}} onMouseEnter={e=>{if(has)e.currentTarget.style.background=c("--sunken");}} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
-          <Marker/>
-          <span style={{fontSize:15,color:muted?c("--ink-3"):c("--ink")}}>{r.label}</span>
-          {has && <div style={{marginLeft:"auto",display:"flex",alignItems:"center",gap:8}}>
-            <div style={{display:"flex"}}>{projs.slice(0,3).map((p,k)=><div key={k} style={{width:22,height:22,borderRadius:"50%",background:c("--paper"),border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",marginLeft:k?-7:0}}><Logo src={p.logo} size={12}/></div>)}</div>
-            <IcArrowR s={14} col={c("--ink-3")}/>
-          </div>}
+        return (<div key={i} className="lift" onClick={has?()=>onProjects({name:r.label,iconNode:<Marker/>,sub:(mid?"Related in ":"Shown in ")+projs.length+" project"+(projs.length>1?"s":""),projects:projs}):undefined} style={{display:"flex",alignItems:"flex-start",gap:13,padding:"11px 8px",margin:"0 -8px",borderRadius:12,cursor:has?"pointer":"default"}} onMouseEnter={e=>{if(has)e.currentTarget.style.background=c("--sunken");}} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+          <span style={{flexShrink:0,marginTop:1}}><Marker/></span>
+          <span style={{fontSize:14.5,color:muted?c("--ink-3"):c("--ink-2"),lineHeight:1.5,flex:1,display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden"}}>{r.line}</span>
+          {has && <span style={{flexShrink:0,marginTop:3}}><IcArrowR s={15} col={c("--ink-3")}/></span>}
         </div>);
       })}
     </div>
@@ -631,14 +660,12 @@ function App(){
   const d=DATA;
   const [modal,setModal]=useState(null);
   const [view,setView]=useState("recruiter");
-  const [showAllSkills,setShowAllSkills]=useState(false);
   const [allOpen,setAllOpen]=useState(false);
   const [toolPopup,setToolPopup]=useState(null);
   const [,setTick]=useState(0); const bump=()=>setTick(t=>t+1);
   const railRef=useRef(null);
   const initials=d.candidate.name.split(" ").map(w=>w[0]).join("");
   const ordered=ORDER.map(id=>d.scenarios.find(s=>s.id===id)).filter(Boolean);
-  const shownSkills=showAllSkills?SKILLS:SKILLS.slice(0,6);
   const navItems=[{key:"progress",label:"Progress",Ic:IcTrend},{key:"training",label:"Training",Ic:IcBook},{key:"recruitment",label:"Recruitment",Ic:IcUsers,active:true}];
 
   return (
@@ -698,31 +725,25 @@ function App(){
 
             <Divider/>
 
-            {/* SKILLS — horizontal cards; hover to preview, click for projects */}
+            {/* SKILLS — grouped by capability; tag word only, tap for projects */}
             <section>
               <div style={{display:"flex",alignItems:"baseline",gap:12,marginBottom:8}}><SecHead>Skills</SecHead><span style={{fontSize:16,color:c("--ink-3")}}>{SKILL_COUNT}</span></div>
-              <div style={{fontSize:14,color:c("--ink-2"),marginBottom:22}}>Tap any skill to see where it was demonstrated.</div>
-              <div className="noscroll" style={{display:"flex",gap:16,overflowX:"auto",padding:"4px 2px 10px",WebkitMaskImage:"linear-gradient(90deg,#000 0,#000 calc(100% - 52px),transparent 100%)",maskImage:"linear-gradient(90deg,#000 0,#000 calc(100% - 52px),transparent 100%)"}}>
-                {SKILLS.map((sk,i)=>{const projs=SKILL_PROJECTS[sk.name]||[]; const has=projs.length>0; return (
-                  <div key={i} className="lift" onClick={has?()=>setToolPopup({name:sk.name,iconNode:skillIcon(sk.name,24),sub:`Shown in ${projs.length} project${projs.length>1?"s":""}`,projects:projs}):undefined} style={{flex:"0 0 auto",width:214,scrollSnapAlign:"start",border:`1px solid ${c("--line-soft")}`,borderRadius:20,background:c("--paper"),padding:"20px 20px 16px",cursor:has?"pointer":"default",display:"flex",flexDirection:"column"}} onMouseEnter={e=>{if(has){e.currentTarget.style.borderColor=c("--line");e.currentTarget.style.transform="translateY(-3px)";}}} onMouseLeave={e=>{e.currentTarget.style.borderColor=c("--line-soft");e.currentTarget.style.transform="none";}}>
-                    <div style={{width:46,height:46,borderRadius:13,background:c("--sunken"),display:"flex",alignItems:"center",justifyContent:"center",marginBottom:16}}>{skillIcon(sk.name,23)}</div>
-                    <div style={{fontSize:15.5,fontWeight:600,color:c("--ink"),lineHeight:1.3,marginBottom:12,minHeight:40}}>{sk.name}</div>
-                    <span style={{alignSelf:"flex-start",fontSize:12.5,fontWeight:600,padding:"5px 12px",borderRadius:999,...badgeStyle(sk.badge)}}>{sk.badge}</span>
-                    <div style={{marginTop:16,paddingTop:14,borderTop:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                      {has ? <><div style={{display:"flex"}}>{projs.slice(0,3).map((p,k)=><div key={k} style={{width:22,height:22,borderRadius:"50%",background:c("--paper"),border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",marginLeft:k?-7:0}}><Logo src={p.logo} size={12}/></div>)}</div><span style={{fontSize:12,color:c("--ink-3")}}>{projs.length} project{projs.length>1?"s":""}</span></> : <span style={{fontSize:12.5,color:c("--ink-3")}}>Not yet shown</span>}
-                    </div>
-                  </div>
-                );})}
-              </div>
-              <div style={{display:"flex",alignItems:"center",gap:10,margin:"40px 0 22px"}}><span style={{fontFamily:F.mono,fontSize:11,letterSpacing:"0.1em",textTransform:"uppercase",color:c("--ink-3")}}>Tools</span><span style={{fontFamily:F.mono,fontSize:11,color:c("--ink-3")}}>{TOOL_COUNT}</span></div>
-              <div className="noscroll" style={{display:"flex",gap:16,overflowX:"auto",padding:"4px 2px 10px",WebkitMaskImage:"linear-gradient(90deg,#000 0,#000 calc(100% - 52px),transparent 100%)",maskImage:"linear-gradient(90deg,#000 0,#000 calc(100% - 52px),transparent 100%)"}}>
-                {TOOL_USAGE.map((t,i)=>(
-                  <div key={i} className="lift" onClick={()=>setToolPopup(t)} style={{flex:"0 0 auto",width:214,scrollSnapAlign:"start",border:`1px solid ${c("--line-soft")}`,borderRadius:20,background:c("--paper"),padding:"20px 20px 16px",cursor:"pointer",display:"flex",flexDirection:"column"}} onMouseEnter={e=>{e.currentTarget.style.borderColor=c("--line");e.currentTarget.style.transform="translateY(-3px)";}} onMouseLeave={e=>{e.currentTarget.style.borderColor=c("--line-soft");e.currentTarget.style.transform="none";}}>
-                    <div style={{width:46,height:46,borderRadius:13,border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",marginBottom:16}}><Logo src={t.logo} size={26}/></div>
-                    <div style={{fontSize:15.5,fontWeight:600,color:c("--ink"),marginBottom:12,minHeight:20}}>{t.name}</div>
-                    <div style={{marginTop:"auto",paddingTop:14,borderTop:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
-                      <div style={{display:"flex"}}>{t.projects.slice(0,3).map((p,k)=><div key={k} style={{width:22,height:22,borderRadius:"50%",background:c("--paper"),border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",marginLeft:k?-7:0}}><Logo src={p.logo} size={12}/></div>)}</div>
-                      <span style={{fontSize:12,color:c("--ink-3")}}>{t.projects.length} project{t.projects.length>1?"s":""}</span>
+              <div style={{fontSize:14,color:c("--ink-2"),marginBottom:30}}>Grouped by capability. Tap any skill to see the projects it showed up in.</div>
+              <div style={{display:"flex",flexDirection:"column",gap:34}}>
+                {SKILL_GROUPS.map((g,gi)=>(
+                  <div key={gi}>
+                    <div style={{display:"flex",alignItems:"center",gap:9,marginBottom:15}}><span style={{fontFamily:F.mono,fontSize:11,letterSpacing:"0.1em",textTransform:"uppercase",color:c("--ink-3")}}>{g.cat}</span><span style={{fontFamily:F.mono,fontSize:11,color:c("--ink-3")}}>{g.items.length}</span></div>
+                    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(216px,1fr))",gap:14}}>
+                      {g.items.map((sk,i)=>{const projs=projFromIds(sk.ids); const has=projs.length>0; return (
+                        <div key={i} className="lift" onClick={has?()=>setToolPopup({name:sk.name,iconNode:iconByKey(sk.icon,24),sub:`Shown in ${projs.length} project${projs.length>1?"s":""}`,projects:projs}):undefined} style={{border:`1px solid ${c("--line-soft")}`,borderRadius:20,background:c("--paper"),padding:"18px 18px 15px",cursor:has?"pointer":"default",display:"flex",flexDirection:"column"}} onMouseEnter={e=>{if(has){e.currentTarget.style.borderColor=c("--line");e.currentTarget.style.transform="translateY(-3px)";}}} onMouseLeave={e=>{e.currentTarget.style.borderColor=c("--line-soft");e.currentTarget.style.transform="none";}}>
+                          <div style={{width:44,height:44,borderRadius:12,background:c("--sunken"),display:"flex",alignItems:"center",justifyContent:"center",marginBottom:14}}>{iconByKey(sk.icon,22)}</div>
+                          <div style={{fontSize:15,fontWeight:600,color:c("--ink"),lineHeight:1.3,marginBottom:11,minHeight:39}}>{sk.name}</div>
+                          <span style={{alignSelf:"flex-start",fontSize:12.5,fontWeight:600,padding:"5px 12px",borderRadius:999,...badgeStyle(sk.badge)}}>{sk.badge}</span>
+                          <div style={{marginTop:14,paddingTop:13,borderTop:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
+                            {has ? <><div style={{display:"flex"}}>{projs.slice(0,3).map((p,k)=><div key={k} style={{width:22,height:22,borderRadius:"50%",background:c("--paper"),border:`1px solid ${c("--line-soft")}`,display:"flex",alignItems:"center",justifyContent:"center",marginLeft:k?-7:0}}><Logo src={p.logo} size={12}/></div>)}</div><span style={{fontSize:12,color:c("--ink-3")}}>{projs.length} project{projs.length>1?"s":""}</span></> : <span style={{fontSize:12.5,color:c("--ink-3")}}>Not yet shown</span>}
+                          </div>
+                        </div>
+                      );})}
                     </div>
                   </div>
                 ))}
